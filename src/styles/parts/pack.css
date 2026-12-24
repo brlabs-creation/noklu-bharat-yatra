@@ -1,0 +1,82 @@
+/* Product cards. On phones the pouch stands beside the name and everything else runs full width under it.
+   On laptops the opened details drop into the empty column, so the band keeps its height. */
+.pack {
+  display: grid;
+  grid-template: "name pouch" "buy buy" "info info" / minmax(0, 5fr) minmax(0, 4fr);
+}
+.pack-sold-out {
+  grid-template: "name" "buy" "info" "pouch" / minmax(0, 1fr);
+  padding-bottom: 0;
+}
+
+/* The names are set at 52px from here up, and the longest is 190px wide. */
+@media (22.5rem <= width < 40rem) {
+  .pack:not(.pack-sold-out) {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+}
+
+@media (width >= 40rem) {
+  .pack {
+    grid-template: "name pouch" "buy pouch" "info info" / minmax(0, 5fr) minmax(0, 4fr);
+  }
+}
+
+@media (width >= 64rem) {
+  .pack {
+    grid-template: "name info pouch" "buy info pouch" / minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
+  }
+  .pack-centred {
+    grid-template-areas: "name pouch info" "buy pouch info";
+  }
+  .pack-sold-out {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 5fr);
+  }
+  .pack-sold-out.pack-centred {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 4fr);
+  }
+}
+
+/* The cap stands clear of the band and the shoulders stay in it. */
+.pack-pouch {
+  position: relative;
+  margin-top: -20%;
+}
+
+/* Fallen over, cap towards the words, resting on the bottom edge of the band. The pouch is wider at the shoulders,
+   so it settles two degrees short of flat. */
+.pack-tipped {
+  align-self: end;
+  aspect-ratio: 1.6 / 1;
+}
+.pack-tipped .pack-pouch {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  width: 60.5%;
+  margin: 0;
+  transform: translate(-50%, -50%) rotate(-88deg);
+}
+
+/* Room for the pouch to lean and stretch. The numbers match ROOM in pack-jelly.ts. */
+.pack-canvas {
+  position: absolute;
+  left: -45%;
+  bottom: 0;
+  width: 190%;
+  max-width: none;
+  height: 116%;
+}
+.pack-canvas[hidden] {
+  display: none;
+}
+.pack-canvas:not([hidden]) + img {
+  visibility: hidden;
+}
+
+.pack-in {
+  animation: pack-in 0.22s var(--ease-road) both;
+}
+@keyframes pack-in {
+  from { transform: translateY(0.75rem); opacity: 0; }
+}

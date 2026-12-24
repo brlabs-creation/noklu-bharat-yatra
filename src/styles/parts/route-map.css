@@ -1,0 +1,146 @@
+/* The route map. One column on phones, two from tablets, three from wide laptops. */
+
+.route {
+  padding-top: var(--spacing-band);
+}
+
+/* The hero's auto hangs 2.5rem into this section. Below laptops the heading sits right under it. */
+@media (width < 64rem) {
+  .route {
+    padding-top: calc(var(--spacing-band) + 2.5rem);
+  }
+}
+
+.route-layout {
+  display: flow-root;
+}
+
+.route-words {
+  margin-top: 1.5rem;
+}
+
+.route-key {
+  display: none;
+}
+
+/* On phones the sign stands over the start of the road, and the auto drives out between its posts. */
+.route-sign {
+  --posts: 5.5rem;
+  margin-top: 1.75rem;
+  z-index: 1;
+}
+
+/* Someone picked a city further down: the sign rides along under the header until they put it back.
+   Only a phone on its side that is also too narrow for two columns has no room for it. */
+@media (height >= 36rem) or (width >= 40rem) {
+  .route-sign[data-held] {
+    position: sticky;
+    top: calc(var(--header-height) + 0.5rem);
+  }
+}
+
+/* So tabbing back up the map never lands on a city behind the sign. */
+@media (width < 48rem) and (height >= 36rem) {
+  .route-road button {
+    scroll-margin-block: 24rem 4rem;
+  }
+}
+
+/* It leaves its posts behind, or they would stand on the map. Their height and the gap under them stay, so nothing jumps. */
+.route-sign[data-held] {
+  --posts: 0rem;
+  margin-bottom: 6.75rem;
+}
+
+/* Small phones wrap the longer lines. Two lines are kept free so the map does not jump when the words change. */
+@media (width < 23rem) {
+  .route-said {
+    min-height: 9.75rem;
+  }
+}
+
+.route-road {
+  position: relative;
+  width: 100%;
+  max-width: 24rem;
+  /* The space under the map is part of the layout, so a picked sign can ride down to the last city. */
+  margin: 1.25rem auto var(--spacing-band);
+}
+
+/* The bumper sits on the point the road gives us. */
+.route-auto {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 17%;
+  translate: -50% 0;
+}
+
+/* A long name gets smaller letters, as on a real sign, so every city stays on one line. */
+.route-name {
+  display: grid;
+  align-content: center;
+  height: var(--text-title);
+  font-size: min(var(--text-title), 100cqi / (var(--letters) * 0.6));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Tablets, and phones on their side. */
+@media (width >= 48rem) or ((width >= 40rem) and (height < 36rem)) {
+  .route-layout {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr) auto;
+    grid-template-areas: "heading road" "sign road" "words road";
+    column-gap: 3rem;
+  }
+  .route-heading { grid-area: heading; }
+  .route-heading h2 { text-wrap: nowrap; }
+  .route-sign { grid-area: sign; align-self: start; width: 100%; max-width: 26rem; }
+  /* It can ride on over the words below it. */
+  .route-sign[data-held] { grid-row: 2 / -1; margin-bottom: 0; }
+  .route-words { grid-area: words; margin-block: 1.75rem var(--spacing-band); }
+  .route-key { display: grid; }
+  .route-road {
+    --map: clamp(44rem, 100svh - 5rem, 55rem);
+    grid-area: road;
+    width: auto;
+    max-width: none;
+    height: var(--map);
+    margin-top: 3rem;
+  }
+}
+
+/* On its side the sign and the city never fit together, so a picked sign may cover the heading too. */
+@media (width >= 40rem) and (height < 36rem) {
+  .route-sign[data-held] { grid-row: 1 / -1; }
+}
+
+@media (width >= 80rem) {
+  .route-layout {
+    grid-template: auto 1fr / minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "heading road sign" "words road sign";
+  }
+  .route-words { margin-top: 1.5rem; padding-right: 1rem; display: flex; flex-direction: column; justify-content: space-between; }
+
+  .route-name {
+    height: auto;
+    font-size: min(var(--text-poster), 100cqi / (var(--letters) * 0.6));
+  }
+
+  /* The sign stands level with the city it names. Its posts run on until the section cuts them off.
+     It stops short of Pondicherry, the one name that reaches this column, which then sits between the posts and the map. */
+  .route-sign,
+  .route-sign[data-held] {
+    grid-area: sign;
+    --map: clamp(44rem, 100svh - 5rem, 55rem);
+    --posts: 60rem;
+    position: relative;
+    top: 0;
+    height: 0;
+    max-width: none;
+    margin-top: 3rem;
+    transform: translateY(clamp(0rem, var(--map) * var(--lat) - 9rem, var(--map) * 0.74 - 17rem));
+    transition: transform 0.3s var(--ease-road);
+  }
+}

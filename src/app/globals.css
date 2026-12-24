@@ -1,0 +1,86 @@
+/* Hallmark · shape: Catalogue · genre: playful · theme: brand · redesign: full · draw: 29e053
+ * paper: oklch(85% 0.15 153) · accent: oklch(57% 0.23 3) · display: Modak · body: Anek Latin · hero: Poster · nav: centred wordmark between links and the action · footer: mast · signature: the back of the real auto, met from behind
+ * axes: mint/rounded-display/pink · posture: Poster · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: photographs are video stills, so none is shown much past its real size */
+/* Hallmark · finish-review: subagent · 6 findings · 5 resolved 1 partial (the headline stays on the checker, as in the logo artwork) · gap: none */
+/* Hallmark · waive 39b · the 686px control is the auto itself · pressing the whole vehicle is the joke, and the round horn on it says what it does */
+/* Hallmark · waive 44c · hero.tsx · the auto fills the first screen; the checker does not count a picture inside a button */
+/* Hallmark · waive 79 · hero.tsx · same reading: the empty stretch it measures is the auto */
+/* Hallmark · waive 77 · roadside.tsx · a sample sheet of signs and stones at their real size */
+/* Hallmark · waive 80 · route-line.tsx, jelly.tsx · one is a labelled route diagram, the other is the still frame of a live component */
+/* Hallmark · waive 81 · texture.tsx · the swatches are the textures being documented */
+/* Hallmark · dropped camera, chai, hibiscus, milestone, nimbu-mirchi, signboard · names of generated stickers, not form fields */
+/* Hallmark · dropped pairs that pass aa contrast · npm run check:contrast covers it */
+/* Hallmark · reworded "Paint, paper, tarmac" to "Paint, pouches, tarmac" · the paper look is gone */
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/textures.css";
+@import "../styles/parts/progress.css";
+@import "../styles/parts/route-map.css";
+@import "../styles/parts/pack.css";
+@import "../styles/parts/dares.css";
+@import "../styles/parts/journal.css";
+
+@layer base {
+  html, body {
+    overflow-x: clip;
+  }
+
+  /* The sticky header with its pre-order bar: 64 + 76 px, then 72 + 56 px. */
+  :root {
+    --header-height: 8.75rem;
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --header-height: 8rem;
+    }
+  }
+
+  html {
+    scroll-padding-top: var(--header-height);
+  }
+
+  body {
+    background-color: var(--color-mint);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  h1, h2, h3 {
+    min-width: 0;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Two-tone ring stays visible on every ground, from white to cobalt. */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-white);
+  }
+
+  ::selection {
+    background-color: var(--color-cobalt);
+    color: var(--color-white);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

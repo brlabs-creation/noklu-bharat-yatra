@@ -1,0 +1,234 @@
+/* The dare box: the back of the auto, close up, with a tin plate hanging from its bumper.
+   Everything is a share of --auto, the auto's width, so the picture never comes apart. */
+.dare-scene {
+  --auto: min(100vw - 1.5rem, 34rem);
+  --shown: 0.5;
+  width: var(--auto);
+  margin-inline: auto;
+  padding-bottom: 1.5rem;
+}
+
+.dare-crop {
+  position: relative;
+  height: calc(var(--auto) * 1500 / 1256 * var(--shown));
+  /* Cut off by the band above. The tyres and the shadow below stay in the picture. */
+  clip-path: inset(0 -20% -30%);
+}
+
+.dare-hang {
+  position: relative;
+  width: 94%;
+  margin: calc(var(--auto) * -0.025) auto 0;
+  padding-top: calc(var(--auto) * 0.105);
+  transform-origin: 50% 0;
+}
+
+.dare-chain {
+  position: absolute;
+  top: 0;
+  width: calc(var(--auto) * 0.045);
+  fill: none;
+  stroke: var(--color-white);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.dare-plate {
+  container-type: inline-size;
+  display: grid;
+  align-items: center;
+  aspect-ratio: 2.3;
+  /* The tin does not stretch. The lettering has to fit. */
+  min-height: 0;
+  overflow: clip;
+  border-radius: var(--radius-control);
+  padding: 5.5% 5.5% 3.5%;
+}
+
+.dare-plate.dare-bolts {
+  --bolt: calc(15.4% - 0.25rem);
+}
+
+.dare-line {
+  min-width: 0;
+  /* Under reduced motion every change on the site takes 0.01ms, and the fitting would measure the size before it. */
+  transition-property: none;
+  /* Until the page has measured it. */
+  font-size: 7.7cqw;
+  line-height: 1.02;
+  text-align: center;
+
+  /* Modak's Hindi letters ride high in their line. */
+  &:lang(hi) {
+    line-height: 1.22;
+    translate: 0 0.22em;
+  }
+}
+
+/* The two bolts, where the chains meet the tin. They take the colour of the lettering. */
+.dare-bolts {
+  position: relative;
+
+  &::before, &::after {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    left: var(--bolt, 12%);
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  &::after {
+    left: auto;
+    right: var(--bolt, 12%);
+  }
+}
+
+.dare-letter {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dare-letter {
+    animation: dare-letter 0.18s var(--ease-road) both;
+  }
+}
+
+@keyframes dare-letter {
+  from { opacity: 0; transform: scale(1.5); }
+}
+
+@media (width >= 64rem) {
+  .dare-scene {
+    /* The whole plate has to be on screen under the sticky header while someone types.
+       The scene is 1.086 times as tall as the auto is wide. */
+    --auto: min(50vw, 42rem, max(26rem, (100svh - var(--header-height) - 2.5rem) / 1.086));
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* A phone keyboard leaves about half a screen. While someone writes, the sticky header scrolls off with the page. */
+@media (width < 64rem) {
+  html:has(.dare-field:focus) {
+    --header-height: 0px;
+
+    & header { position: static; }
+  }
+
+  .dare-plate { scroll-margin-top: 0.75rem; }
+}
+
+/* The dare wall: painted tin, bolted on edge to edge. */
+.dare-tin {
+  --edge: 0.375rem;
+  position: relative;
+  display: grid;
+  place-content: center;
+  overflow: clip;
+  border-radius: var(--radius-control);
+  padding: 1.75rem 2rem;
+  font-size: calc(var(--text-heading) * 1.1);
+  line-height: 1.08;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  & p {
+    text-wrap: balance;
+  }
+
+  & p:lang(hi) {
+    line-height: 1.25;
+  }
+}
+
+.dare-trim-line::before {
+  content: "";
+  position: absolute;
+  inset: var(--edge);
+  border: 3px solid;
+  border-radius: calc(var(--radius-control) - var(--edge));
+}
+
+.dare-trim-bars {
+  border-inline: 0.875rem solid;
+}
+
+/* The brand checker the way a sign painter does it: two rows of squares. */
+.dare-trim-check, .dare-tin-big {
+  --square: 0.625rem;
+  background-image: linear-gradient(90deg, transparent 50%, currentColor 0), linear-gradient(90deg, currentColor 50%, transparent 0);
+  background-size: calc(var(--square) * 2) var(--square);
+  /* A whole number of squares, whatever the width. */
+  background-repeat: round no-repeat;
+  background-position: 0 calc(100% - var(--square)), 0 100%;
+}
+
+.dare-trim-check {
+  padding-bottom: 3rem;
+}
+
+.dare-tin-big {
+  --square: 0.875rem;
+  justify-content: stretch;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 2.75rem 1.25rem 4.25rem;
+  font-size: var(--text-title);
+  line-height: 0.98;
+}
+
+/* What the dare became, painted into the checker along the bottom edge. */
+.dare-mark {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  padding: 0.75rem 1.25rem 0.625rem;
+  font-size: var(--text-lead);
+}
+
+.dare-became {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Each plate is about as wide as its words, then the row is filled. No two rows come out the same. */
+.dare-rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  & > li {
+    flex: 1 1 auto;
+    max-width: 100%;
+  }
+
+  & p {
+    max-width: 10em;
+  }
+}
+
+@media (width >= 48rem) {
+  .dare-rest {
+    & > li {
+      /* A plate left over on the last row stays a plate, not a banner. */
+      max-width: calc(50% - 0.375rem);
+      font-size: calc(var(--text-heading) * 1.25);
+    }
+  }
+
+  .dare-tin-big {
+    --square: 1.125rem;
+    padding: 3.5rem 2.5rem 5.25rem;
+  }
+
+  .dare-became {
+    grid-template-columns: 1fr 1fr;
+
+    /* An odd one out goes first, and gets the whole row. */
+    & > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  }
+}

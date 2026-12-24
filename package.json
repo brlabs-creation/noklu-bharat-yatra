@@ -1,0 +1,37 @@
+{
+  "name": "noklu-bharat-yatra",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"tests/*.test.mjs\" \"src/**/*.test.mjs\"",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check:shader": "vgpu check src/components/graphics/jelly/jelly.wgsl --require-validation",
+    "assets": "node scripts/prepare-assets.mjs"
+  },
+  "dependencies": {
+    "@vgpu/wgsl": "^0.7.1",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vgpu": "^0.7.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

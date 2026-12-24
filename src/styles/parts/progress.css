@@ -1,0 +1,71 @@
+/* Pre-order strip. The global reduced-motion rule switches all of this off; what is left is the finished picture. */
+
+.preorder-drive {
+  transition: transform 0.9s var(--ease-road);
+}
+
+/* The tail lights and the hop wait for the auto to get to the stone. */
+.preorder-hop {
+  transform-origin: bottom;
+  animation: preorder-hop 0.6s 0.35s both;
+}
+.preorder-hop .animate-flash {
+  animation-delay: 0.35s;
+}
+
+/* The road sags where the auto lands, then settles, like jelly would. */
+.preorder-sag {
+  transform: scaleY(0);
+  animation: preorder-sag 0.9s 0.65s linear both;
+}
+
+.preorder-words {
+  animation: preorder-words 0.25s var(--ease-road) both;
+}
+/* On a phone the auto hops through the space the reward goes in, so the reward waits for it to land. */
+.preorder-reward {
+  animation-delay: 0.75s;
+}
+
+@keyframes preorder-hop {
+  0%, 100% { transform: none; }
+  14% { transform: scale(1.06, 0.92); }
+  45% { transform: translateY(-14px) rotate(-7deg); animation-timing-function: ease-in; }
+  72% { transform: scale(1.1, 0.86); }
+  86% { transform: translateY(-3px) rotate(2deg); }
+}
+@keyframes preorder-sag {
+  0%, 100% { transform: scaleY(0); }
+  18% { transform: scaleY(1); }
+  38% { transform: scaleY(0.2); }
+  56% { transform: scaleY(0.6); }
+  76% { transform: scaleY(0.1); }
+  88% { transform: scaleY(0.2); }
+}
+@keyframes preorder-words {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* Hangs from the header, which is always at the top of the window: 64 + 76 px, 72 + 56 px from laptops up. */
+.preorder-panel {
+  inset: 8.75rem 0 auto;
+  margin: 0;
+  max-height: calc(100dvh - 8.75rem);
+}
+.preorder-chevron {
+  transition: transform 0.2s var(--ease-road);
+}
+button:has(+ [role="status"] + .preorder-panel:popover-open) .preorder-chevron {
+  transform: rotate(180deg);
+}
+@media (width >= 64rem) {
+  .preorder-panel {
+    inset-block-start: 8rem;
+    max-height: calc(100dvh - 8rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .preorder-panel:popover-open li {
+    animation: preorder-words 0.25s var(--ease-road) both;
+  }
+}

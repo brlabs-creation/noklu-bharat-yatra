@@ -1,0 +1,35 @@
+/* The bulging checker from the logo artwork. */
+@utility tx-brand-checker {
+  background: var(--color-mint) url("/assets/backgrounds/noklu-checker.svg") center / cover no-repeat;
+}
+
+/* The road running away under the auto. Its vanishing point sits behind the bodywork. */
+@utility road-wedge {
+  height: var(--horizon);
+  background-color: var(--color-cobalt);
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+@utility tx-grid {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-cobalt) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-cobalt) 18%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Postage perforation: bites a row of holes out of every edge. */
+@utility perforated {
+  --hole: 5px;
+  --pitch: 14px;
+  mask:
+    radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + 0.5px))
+      calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch) round,
+    linear-gradient(#000 0 0) center / calc(100% - var(--pitch)) calc(100% - var(--pitch)) no-repeat;
+}
+
+/* Print dots that fade out from the bottom up. They take their ink from the element's text colour. */
+@utility tx-halftone-fade {
+  background-image: radial-gradient(currentColor 34%, transparent 37%);
+  background-size: 10px 10px;
+  mask-image: linear-gradient(to top, #000, transparent 85%);
+}

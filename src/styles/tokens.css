@@ -1,0 +1,96 @@
+/* NoKlu design tokens.
+   Brand colours are sampled from the supplied logo artwork, flavour colours from the pouch photo.
+   Tailwind's default colours and text sizes are switched off so nothing off-palette can slip in.
+   Breakpoints stay on Tailwind's defaults: sm 640, md 768, lg 1024, xl 1280. Spacing is its 4px scale. */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Brand, from the logo */
+  --color-cobalt: #2652ef;
+  --color-cobalt-deep: #173bb8; /* small blue text on mint and sky */
+  --color-mint: #7bea9d;
+  --color-mint-shade: #70d790;
+  --color-sky: #8ecef2;
+  --color-white: #f2fbf5; /* white with a little mint in it */
+  --color-ink: #0c1645; /* cobalt taken almost to black */
+
+  /* The auto, and the one button that matters */
+  --color-rani: #d9156f;
+  --color-rani-deep: #a00a50;
+
+  /* Flavours, off the packshots: ground first, words second */
+  --color-pulp: #ff8a14;
+  --color-pulp-deep: #5c1019;
+  --color-currant: #b7dbf8;
+  --color-currant-deep: #0a2fb0;
+  --color-lychee: #b00046;
+  --color-lychee-soft: #ffc4da;
+
+  /* Type */
+  --font-display: var(--font-modak), "Arial Rounded MT Bold", sans-serif;
+  --font-body: var(--font-anek), "Segoe UI", sans-serif;
+
+  --text-*: initial;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  --text-lead--line-height: 1.38;
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.2;
+  --text-title: clamp(2.5rem, 1.75rem + 2.6vw, 4.25rem);
+  --text-title--line-height: 0.98;
+  --text-poster: clamp(3.25rem, 2rem + 4.75vw, 6.25rem);
+  --text-poster--line-height: 0.93;
+  --text-hero: clamp(3.25rem, 15.4vw, 6.5rem);
+  --text-hero--line-height: 0.92;
+
+  /* Layout */
+  --container-page: 90rem;
+  --container-copy: 32rem;
+  --spacing-gutter: clamp(1rem, 4.4vw, 4rem);
+  --spacing-band: clamp(4rem, 9vw, 8rem);
+
+  /* Shape. Both corners come from the tiles of the brand checker. */
+  --radius-control: 0.875rem;
+  --radius-cell: 1.75rem;
+
+  /* Motion */
+  --ease-road: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-catch-up: catch-up 0.8s var(--ease-road) both;
+  --animate-honk: honk 0.5s linear both;
+  --animate-flash: flash 0.5s linear both;
+
+  /* You pull up behind the auto: it starts further down the road. */
+  @keyframes catch-up {
+    from { transform: scale(0.8); }
+  }
+  /* Two peeps. */
+  @keyframes honk {
+    0%, 40%, 100% { transform: none; }
+    12% { transform: translateY(-1.4%) rotate(-0.7deg); }
+    26% { transform: translateY(0.5%) rotate(0.4deg); }
+    54% { transform: translateY(-1.8%) rotate(0.8deg); }
+    72% { transform: translateY(0.6%) rotate(-0.4deg); }
+  }
+  @keyframes flash {
+    0%, 36%, 100% { opacity: 0; }
+    10%, 24%, 52%, 72% { opacity: 1; }
+  }
+}
+
+:root {
+  /* Stacking, back to front */
+  --layer-art: 20;
+  --layer-nav: 40;
+}
+
+/* From laptops up the headline is one line across the whole page, so it follows the page width. */
+@media (width >= 64rem) {
+  :root {
+    --text-hero: clamp(3.25rem, 5.75vw, 5.25rem);
+  }
+}
