@@ -30,6 +30,7 @@ export function SiteHeader({ links, preorders }: SiteHeaderProps) {
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  prefetch={link.href.startsWith("/#") ? undefined : false}
                   className="flex min-h-11 items-center whitespace-nowrap rounded-control px-3 font-semibold hover:bg-mint-shade active:bg-sky"
                 >
                   {link.label}
@@ -67,7 +68,7 @@ export function SiteHeader({ links, preorders }: SiteHeaderProps) {
           <ul className="mt-6">
             {links.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} onClick={() => menu.current?.hidePopover()} className="block rounded-control py-2 font-display text-title">
+                <Link href={link.href} prefetch={link.href.startsWith("/#") ? undefined : false} onClick={() => menu.current?.hidePopover()} className="block rounded-control py-2 font-display text-title">
                   {link.label}
                 </Link>
               </li>

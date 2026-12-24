@@ -12,6 +12,7 @@ import { Postcards } from "@/components/journal/postcards";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { RouteMap } from "@/components/route/route-map";
+import { game } from "@/content/game";
 import { getSiteData } from "@/lib/server/site-data";
 import { siteUrl } from "@/lib/site";
 
@@ -20,7 +21,7 @@ export const metadata: Metadata = { alternates: siteUrl ? { canonical: "/" } : u
 const links = [
   { href: "/#journey", label: "Journey" },
   { href: "/#jellies", label: "Products" },
-  { href: "/#game", label: "Game" },
+  { href: game.href, label: "Play game" },
   { href: "/#dare-wall", label: "Dare Wall" },
   { href: "/#faq", label: "FAQs" },
 ];

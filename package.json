@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit && tsc -p game/packages/game-core && tsc -p game/packages/shared && tsc -p game/server",
     "test": "node --test \"tests/*.test.mjs\" \"src/**/*.test.mjs\"",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check:shader": "vgpu check src/components/graphics/jelly/jelly.wgsl --require-validation",
+    "check:shader": "vgpu check src/components/graphics/jelly/jelly.wgsl --require-validation && vgpu check src/components/graphics/wall/wall.wgsl --require-validation",
     "assets": "node scripts/prepare-assets.mjs",
     "predev": "node game/tools/setup.mjs",
     "dev:web": "next dev",

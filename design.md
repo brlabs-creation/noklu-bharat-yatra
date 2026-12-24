@@ -35,7 +35,8 @@ The locked system. New pages share it. Change it on purpose; the file is the rul
 
 ## Motion
 - Things move like what they are: the auto drives and hops, the plate swings on its chains, a pouch wobbles like jelly
-- Brisk. One entrance, on the hero. Everything else answers a person. Nothing loops
+- Brisk. One entrance, on the hero. Everything else answers a person
+- One thing never stops: the checker behind the hero is live jelly (vgpu). Same artwork, same colours. It sways a little, bulges under the pointer and shakes at a tap or the horn. It pauses off screen
 - Under reduced motion everything is simply in place
 
 ## Not here

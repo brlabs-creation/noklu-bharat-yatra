@@ -118,7 +118,7 @@ docs/                  team guide, founder decisions, asset register, screenshot
 | `next`, `react`, `react-dom` | The site | MIT |
 | `framer-motion` | The auto's drive, the plate's swing | MIT |
 | `lucide-react` | Icons | ISC |
-| `vgpu`, `@vgpu/wgsl` | The jelly on the design system page | MIT |
+| `vgpu`, `@vgpu/wgsl` | The moving checker behind the hero, and the jelly on the design system page | MIT |
 | `@electric-sql/pglite` | Postgres for the tests, and for the game on your own computer | Apache-2.0 |
 | `three`, `@react-three/*`, `postprocessing`, `zustand`, `@colyseus/sdk`, `postgres`, `sharp`, `zod`, `uqr`, `@fontsource*` | The game only. The website's pages never load them | See `game/licenses/` |
 
