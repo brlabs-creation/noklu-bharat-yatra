@@ -10,7 +10,9 @@ export const game = {
 const roads: Record<string, string> = { Delhi: "new-delhi", Goa: "panaji", Bangalore: "bengaluru", Pondicherry: "puducherry" };
 const sameName = ["Jammu", "Dharamshala", "Amritsar", "Jaipur", "Ahmedabad", "Vadodara", "Mumbai", "Pune", "Kochi", "Thiruvananthapuram", "Kanyakumari"];
 
+export const roadId = (city: string) => roads[city] ?? (sameName.includes(city) ? city.toLowerCase() : null);
+
 export function gameRoad(city: string) {
-  const id = roads[city] ?? (sameName.includes(city) ? city.toLowerCase() : null);
+  const id = roadId(city);
   return { href: id ? `${game.play}?place=${id}` : game.play, picture: id && `/game/assets/images/places/${id}.webp` };
 }

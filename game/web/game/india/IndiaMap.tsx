@@ -1,11 +1,12 @@
 "use client";
 
-import { STATES, placeById, type Place } from "@auto-chaos/game-core";
+import { STATES, type Place } from "@auto-chaos/game-core";
 import { Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LABELS, MAP, STATE_COLORS, project, type Box } from "./geo";
-import { JOURNEY, journeyStops } from "./journey";
+import { JOURNEY, alongJourney } from "./journey";
 import type { Passport } from "./passport";
+import { placePicture } from "./picture";
 
 export type Mode = "roam" | "journey";
 type View = { x: number; y: number; w: number };
@@ -15,6 +16,9 @@ const NEAREST = 90;
 /** Too small to hit with a finger while the whole country is in view, so they get a round handle. */
 const TINY = ["chandigarh", "delhi", "goa", "sikkim", "tripura", "puducherry", "lakshadweep", "andaman-and-nicobar-islands", "dadra-and-nagar-haveli-and-daman-and-diu"];
 const INK = "#241547";
+/** Stops with their name on the left, so that no two names meet. */
+const LEFT = new Set(["Amritsar", "Jaipur", "Ahmedabad", "Mumbai", "Goa", "Bangalore", "Kochi", "Thiruvananthapuram"]);
+const ROUTE = JOURNEY.map(({ at: [x, y] }, i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** A view that shows the whole box, with room around it. */
@@ -23,10 +27,21 @@ const around = ([x0, y0, x1, y1]: Box, aspect: number): View => {
   return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w / aspect / 2, w };
 };
 
-type Props = { state: string | null; city: string | null; mode: Mode; passport: Passport; onState: (id: string) => void; onCity: (place: Place) => void };
+type Props = {
+  state: string | null;
+  city: string | null;
+  mode: Mode;
+  /** Places to point out while the whole country is in view. */
+  marked: readonly Place[] | null;
+  /** The stop of the journey the auto drives to, or null before it sets off. */
+  stop: number | null;
+  passport: Passport;
+  onStop: (stop: number) => void;
+  onState: (id: string) => void; onCity: (place: Place) => void;
+};
 
 /** India as a drawing you can touch: every state is its real outline. */
-export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props) {
+export function IndiaMap({ state, city, mode, marked, stop, passport, onStop, onState, onCity }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const [aspect, setAspect] = useState(MAP.width / MAP.height);
   const [width, setWidth] = useState(0);
@@ -72,16 +87,47 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  const driven = useRef(0);
+  const [progress, setProgress] = useState(0);
+  /** Close to the auto, wherever it is on the road. */
+  const beside = useCallback((at: number): View => {
+    const w = whole.w * 0.42;
+    const [x, y] = alongJourney(at);
+    return { x: x - w / 2, y: y - w / aspect / 2, w };
+  }, [whole, aspect]);
+  const drive = useCallback((to: number) => {
+    cancelAnimationFrame(flight.current);
+    const from = { at: driven.current, view: live.current };
+    const ms = calm() ? 1 : Math.min(2600, 1000 + 250 * Math.abs(to - from.at));
+    const began = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - began) / ms));
+      const k = t * t * (3 - 2 * t);
+      driven.current = from.at + (to - from.at) * k;
+      setProgress(driven.current);
+      const next = beside(driven.current);
+      // The map catches up with the auto in the first half of the way.
+      const near = Math.min(1, k * 2);
+      const mix = (key: keyof View) => from.view[key] + (next[key] - from.view[key]) * near;
+      show({ x: mix("x"), y: mix("y"), w: mix("w") });
+      if (t < 1) flight.current = requestAnimationFrame(step);
+    };
+    flight.current = requestAnimationFrame(step);
+  }, [beside, show]);
+
   const fitted = useRef(0);
   useLayoutEffect(() => {
-    const to = state && mode === "roam" ? around(MAP.states[state]!.box, aspect) : whole;
+    const riding = mode === "journey" && stop !== null;
+    const to = state && mode === "roam" ? around(MAP.states[state]!.box, aspect) : riding ? beside(stop) : whole;
     // A new screen shape is not a journey. Sliding there would move the map from under a finger.
     if (fitted.current !== aspect) {
       fitted.current = aspect;
       cancelAnimationFrame(flight.current);
       show(to);
-    } else fly(to);
-  }, [state, mode, aspect, whole, fly, show]);
+      if (riding) setProgress((driven.current = stop));
+    } else if (riding) drive(stop);
+    else fly(to);
+  }, [state, mode, stop, aspect, whole, beside, drive, fly, show]);
 
   const zoom = useCallback(
     (factor: number, at?: [number, number]) => {
@@ -148,6 +194,7 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
   const px = view.w / (width || 700);
   const pin = px * (width < 480 ? 0.78 : 1);
   const near = view.w < 620;
+  const close = mode === "journey" ? view.w < whole.w * 0.7 : near;
   const current = state ? STATES.find((s) => s.id === state) : undefined;
   const named = hover ?? (state && !near ? state : null);
   // The chosen city writes its name first. Others only where it covers no name and no pin.
@@ -163,8 +210,9 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
     if (spot.named) taken.push(box);
   }
   spots.sort((a, b) => Number(a.place.id === city) - Number(b.place.id === city) || a.y - b.y);
-  const route = useMemo(() => journeyStops().map((stop) => ({ ...stop, at: project(placeById(stop.place).lat, placeById(stop.place).lon) })), []);
-  const path = route.map(({ at: [x, y] }, i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+  const pointed = !near && mode === "roam" && marked ? marked : null;
+  const lands = useMemo(() => marked && new Set(marked.map((p) => p.stateId)), [marked]);
+  const [autoX, autoY] = alongJourney(progress);
 
   return (
     <div className="relative size-full overflow-hidden rounded-[22px] bg-[#bfe5ee]">
@@ -185,6 +233,14 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
             <path key={s.id} d={MAP.states[s.id]!.d} fill="#5f94a6" stroke="#5f94a6" strokeWidth={5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
           ))}
         </g>
+        {/* Faded states show this light paper, and not the dark edge below them. */}
+        {mode === "roam" && (pointed || (state && near)) && (
+          <g aria-hidden="true" fill="#fff8ea" pointerEvents="none">
+            {STATES.map((s) => (
+              <path key={s.id} d={MAP.states[s.id]!.d} />
+            ))}
+          </g>
+        )}
         {STATES.map((s) => {
           const lit = s.id === state || s.id === hover;
           const been = s.cities.some((c) => passport[c.id]?.arrived);
@@ -197,7 +253,7 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
               aria-pressed={s.id === state}
               aria-label={`${s.name}${been ? ", visited" : ""}`}
               className="map-state cursor-pointer"
-              data-dim={(mode === "roam" && state !== null && near && s.id !== state) || undefined}
+              data-dim={(mode === "roam" && ((state !== null && near && s.id !== state) || (pointed && !lands!.has(s.id) && s.id !== hover))) || undefined}
               fill={STATE_COLORS[s.id]}
               stroke={lit ? INK : "#fff8ea"}
               strokeWidth={lit ? 3 : 1.4}
@@ -217,6 +273,7 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
 
         <g aria-hidden="true" pointerEvents="none" className="font-display" fontWeight={700} textAnchor="middle" fill={INK}>
           {!near &&
+            mode === "roam" &&
             Object.entries(LABELS).map(([id, [text, x, y, size = 1]]) => {
               const letters = Math.min(20 * size, 15.5 * px * size);
               // Too small to read is worse than no name. Touching the state still shows it.
@@ -232,26 +289,57 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
 
         {!near &&
           mode === "roam" &&
+          !pointed &&
           TINY.map((id) => {
             const spot = STATES.find((s) => s.id === id)!.cities[0]!;
             const [x, y] = project(spot.lat, spot.lon);
             return <circle key={id} cx={x} cy={y} r={7 * px} fill={STATE_COLORS[id]} stroke={INK} strokeWidth={2.5 * px} className="cursor-pointer" aria-hidden="true" onClick={tapped(() => onState(id))} onPointerEnter={(e) => e.pointerType === "mouse" && setHover(id)} onPointerLeave={() => setHover(null)} />;
           })}
 
-        {mode === "journey" && (
-          <g pointerEvents="none">
-            <path d={path} fill="none" stroke="#fff" strokeWidth={8 * px} strokeLinecap="round" />
-            <path d={path} fill="none" stroke="#c2145c" strokeWidth={4 * px} strokeLinecap="round" strokeDasharray={`${3 * px} ${9 * px}`} className="map-route" />
-            {route.map(({ place, at: [x, y], reached }, i) => (
-              <g key={place} transform={`translate(${x} ${y}) scale(${px})`}>
-                <path d="M0 2V-34" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-                <path d="M2-34 26-26 2-17Z" fill={reached ? "#0b7f7c" : "#ffb21a"} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
-                <text x={i === 0 ? 14 : -10} y={i === 0 ? 4 : -40} textAnchor={i === 0 ? "start" : "middle"} className="font-display" fontWeight={800} fontSize="17" fill={INK} stroke="#fff8ea" strokeWidth="5" paintOrder="stroke">
-                  {placeById(place).cityName}
-                </text>
+        {pointed?.map((place) => {
+          const [x, y] = project(place.lat, place.lon);
+          return (
+            <g key={place.id} transform={`translate(${x} ${y}) scale(${pin})`} tabIndex={0} role="button" aria-label={place.cityName} className="map-pin cursor-pointer" onClick={tapped(() => onCity(place))} onKeyDown={byKey(() => onCity(place))} onPointerEnter={(e) => e.pointerType === "mouse" && setHover(place.stateId)} onPointerLeave={() => setHover(null)}>
+              <g className="map-drop">
+                <circle r="16" fill="transparent" />
+                <ellipse cy="2" rx="7" ry="3" fill={INK} opacity="0.35" />
+                <path d="M0 2C-6-7-12-13-12-21a12 12 0 0 1 24 0C12-13 6-7 0 2Z" fill={passport[place.id]?.arrived ? "#0b7f7c" : "#c2145c"} stroke={INK} strokeWidth="2.5" />
+                <circle cy="-21" r="4.5" fill="#fff" />
               </g>
-            ))}
-            <g transform={`translate(${route[Math.max(0, route.filter((r) => r.reached).length - 1)]!.at.join(" ")}) translate(${-26 * px} ${-10 * px}) scale(${px})`}>
+            </g>
+          );
+        })}
+
+        {mode === "journey" && (
+          <g>
+            <g fill="none" strokeLinecap="round" strokeLinejoin="round" pointerEvents="none">
+              <path d={ROUTE} stroke={INK} strokeWidth={11 * px} />
+              <path d={`${JOURNEY.slice(0, Math.floor(progress) + 1).map(({ at }, i) => `${i ? "L" : "M"}${at.join(" ")}`).join("")}L${autoX} ${autoY}`} stroke="#ff3d8b" strokeWidth={6 * px} />
+              <path d={ROUTE} stroke="#fff" strokeWidth={2.5 * px} strokeDasharray={`${3 * px} ${9 * px}`} className="map-route" />
+            </g>
+            {JOURNEY.map(({ city: name, at: [x, y] }, i) => {
+              const here = Math.round(progress) === i;
+              const left = LEFT.has(name) || i === 0;
+              // On a small map with all of India in view only the two ends and this stop fit.
+              const written = here || close || width > 560 || i === JOURNEY.length - 1 || i === 0;
+              const wide = name.length * 7.7 + 14;
+              return (
+                <g key={name} transform={`translate(${x} ${y}) scale(${width > 560 ? px : pin})`} tabIndex={0} role="button" aria-pressed={stop === i} aria-label={`${name}, stop ${i + 1}`} className="map-pin cursor-pointer" onClick={tapped(() => onStop(i))} onKeyDown={byKey(() => onStop(i))}>
+                  <circle r="13" fill="transparent" />
+                  <ellipse rx="10" ry="10" fill="none" />
+                  <circle r={here ? 8 : 6} fill={i <= progress + 0.02 ? "#ff3d8b" : "#fff"} stroke={INK} strokeWidth="3" />
+                  {written && (
+                    <g transform={`translate(${left ? -14 - wide : 14} -10)`}>
+                      <rect width={wide} height="20" rx="7" fill={here ? "#fff" : INK} stroke={INK} strokeWidth="1.5" />
+                      <text x={wide / 2} y="14.5" textAnchor="middle" className="font-display" fontWeight={700} fontSize="14" fill={here ? INK : "#fff"} textLength={wide - 12} lengthAdjust="spacingAndGlyphs">
+                        {name}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
+            <g transform={`translate(${autoX} ${autoY}) scale(${px * (width < 560 ? 1 : close ? 1.75 : 1.15)})`} pointerEvents="none">
               <AutoPin />
             </g>
           </g>
@@ -286,9 +374,7 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
       </svg>
 
       {named && mode === "roam" && (
-        <p aria-hidden="true" className="chip pointer-events-none absolute top-3 left-3 max-w-[70%] text-lg">
-          {STATES.find((s) => s.id === named)?.name}
-        </p>
+        <StateCard key={named} id={named} />
       )}
       <div className="absolute right-3 bottom-3 grid gap-2">
         <button type="button" className="btn size-12 min-h-0! p-0! short:size-11" aria-label="Zoom in" onClick={() => fly(zoom(0.6))}>
@@ -298,28 +384,39 @@ export function IndiaMap({ state, city, mode, passport, onState, onCity }: Props
           <Minus aria-hidden="true" className="size-5" />
         </button>
       </div>
-      {near && (
+      {close && (
         <div className="absolute bottom-3 left-3">
           <button type="button" className="btn min-h-11! px-3.5! text-base!" onClick={() => fly(whole)}>
             All of India
           </button>
         </div>
       )}
-      {mode === "journey" && !JOURNEY.confirmed && <p className="absolute bottom-3 left-3 max-w-40 max-md:hidden short:hidden rounded-xl bg-white px-3 py-1.5 text-sm leading-tight font-semibold">The road between is not announced yet.</p>}
     </div>
   );
 }
 
-/** A tiny pink auto, 44 units wide, standing on 0. */
+/** The name of the state under the mouse, with one of its roads where there is room. */
+function StateCard({ id }: { id: string }) {
+  const info = STATES.find((s) => s.id === id)!;
+  const roads = info.cities.length;
+  return (
+    <div aria-hidden="true" className="anim-rise pointer-events-none absolute top-3 left-3 max-w-[70%]">
+      <p className="chip w-fit text-lg">{info.name}</p>
+      <div className="mt-1.5 hidden w-44 overflow-hidden rounded-2xl border-3 border-ink bg-white xl:block short:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={placePicture(info.cities[0]!.id)} alt="" width={640} height={300} decoding="async" className="aspect-[2/1] w-full bg-ink/15 object-cover" />
+        <p className="px-2.5 py-1.5 text-sm leading-tight font-semibold">{roads === 1 ? "1 road to drive" : `${roads} roads to drive`}</p>
+      </div>
+    </div>
+  );
+}
+
+/** The campaign's own auto from behind, 44 units wide, standing on 0. */
 function AutoPin() {
   return (
-    <g stroke={INK} strokeWidth="2.2" strokeLinejoin="round">
-      <path d="M-20-6v-10q0-13 12-13H8q9 0 11 13l3 10Z" fill="#ff3d8b" />
-      <path d="M-22-23q2-9 14-9H8q8 0 11 9Z" fill="#fff4df" />
-      <path d="M-11-22h9v9h-9Zm13 0h7l3 9H2Z" fill="#bfe5ee" />
-      <circle cx="-11" cy="-4" r="5" fill={INK} />
-      <circle cx="14" cy="-4" r="5" fill={INK} />
-      <path d="M-6-32q-1-11 6-11t6 11Z" fill="#ff9a3d" />
+    <g>
+      <ellipse rx="19" ry="3.5" fill={INK} opacity="0.3" />
+      <image href="/assets/auto/real-auto-rear.webp" x="-22" y="-53" width="44" height="53" />
     </g>
   );
 }

@@ -1,14 +1,19 @@
+import { route } from "@/content/campaign";
+import { roadId } from "@/content/game";
+import { project } from "./geo";
+
 /**
- * The campaign's real journey, from Jammu to Kanyakumari, as the website says. The brand fills this in. Nothing here may be guessed:
- * a stop without a confirmed date and place stays out, and the page then says that it will be announced.
+ * The yatra from Jammu to Kanyakumari, the same list as on the website, so both always agree. It stays marked as a plan
+ * for as long as the website marks it so, and never says where the real auto is: the website does that.
  */
-export type JourneyStop = { place: string; /** Such as "12 January". Leave it out until it is confirmed. */ when?: string; reached: boolean };
+export const PLANNED = route.sample;
+/** `place` is empty for a city the game has no road for. */
+export const JOURNEY = route.stops.map(({ city, date, happening, lat, lon }) => ({ city, date, happening, place: roadId(city), at: project(lat, lon) }));
 
-export const JOURNEY: { start: JourneyStop; stops: JourneyStop[]; finish: JourneyStop; confirmed: boolean } = {
-  start: { place: "jammu", reached: false },
-  stops: [],
-  finish: { place: "kanyakumari", reached: false },
-  confirmed: false,
-};
-
-export const journeyStops = () => [JOURNEY.start, ...JOURNEY.stops, JOURNEY.finish];
+/** The spot on the road after so many stops. 1.5 is halfway between the second and the third. */
+export function alongJourney(progress: number): [number, number] {
+  const i = Math.min(JOURNEY.length - 2, Math.max(0, Math.floor(progress)));
+  const [from, to] = [JOURNEY[i]!.at, JOURNEY[i + 1]!.at];
+  const t = progress - i;
+  return [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+}

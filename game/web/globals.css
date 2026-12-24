@@ -329,10 +329,12 @@ html {
 .map-state[data-dim] { opacity: 0.42; }
 .map-chosen { animation: map-glow 1.6s var(--ease-out) infinite alternate; }
 .map-pin { outline: none; }
-.map-pin:focus-visible > ellipse { fill: var(--color-pink); opacity: 1; stroke: #fff; stroke-width: 3; }
+.map-pin:focus-visible ellipse { fill: var(--color-pink); opacity: 1; stroke: #fff; stroke-width: 3; }
 .map-route { animation: map-route 900ms linear infinite; }
 .map-hop { animation: map-hop 900ms var(--ease-out) infinite alternate; }
 @keyframes map-glow { from { stroke-width: 3; } to { stroke-width: 6; } }
+.map-drop { animation: map-drop 380ms var(--ease-out) both; }
+@keyframes map-drop { from { transform: translateY(-14px); opacity: 0; } }
 @keyframes map-route { to { stroke-dashoffset: -12; } }
 @keyframes map-hop { from { transform: translateY(0); } to { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .map-chosen, .map-route, .map-hop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .map-chosen, .map-route, .map-hop, .map-drop { animation: none; } }

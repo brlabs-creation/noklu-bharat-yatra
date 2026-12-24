@@ -1,17 +1,23 @@
 /* The route map: India, the road and the auto that drives it. */
 
-.route-stage {
-  width: 100%;
-  max-height: 40rem;
-  aspect-ratio: 1028 / 1200;
+/* The track is as long as the drive. The stage stays on screen while you scroll through it. */
+.route-track {
+  height: calc(100svh - var(--header-height) + var(--strides) * 100svh);
 }
 
-@media (width >= 64rem) {
-  .route-stage {
-    aspect-ratio: auto;
-    max-height: none;
-    height: clamp(36rem, 100svh - var(--header-height) - 4rem, 56rem);
-  }
+.route-stage {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
+  overflow: clip;
+}
+
+.route-tar {
+  stroke-width: 13;
+}
+
+[data-close="true"] .route-tar {
+  stroke-width: 19;
 }
 
 /* The bumper stands on the road. */
@@ -21,10 +27,52 @@
   width: 4rem;
   padding: 0.25rem;
   translate: -50% 0;
+  transition: width 0.4s var(--ease-road);
 }
 
-@media (width >= 64rem) {
-  .route-auto { width: 4.75rem; }
+[data-close="true"] .route-auto { width: 5.75rem; }
+
+/* The sign: under the map on phones, beside it from tablets and on phones held sideways. */
+.route-panel {
+  position: absolute;
+  inset-inline: var(--spacing-gutter);
+  bottom: 1rem;
+}
+
+.route-panel .route-picture,
+.route-panel .route-count {
+  display: none;
+}
+
+.route-credit {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.5rem;
+  background: var(--color-ink);
+  font-size: 0.75rem;
+}
+
+@media (width >= 48rem) or ((width >= 40rem) and (height < 36rem)) {
+  .route-panel {
+    right: auto;
+    bottom: auto;
+    left: max(var(--spacing-gutter), (100% - var(--container-page)) / 2 + var(--spacing-gutter));
+    top: 50%;
+    width: min(24rem, 40%);
+    translate: 0 -50%;
+  }
+  .route-credit { top: auto; bottom: 0.5rem; }
+}
+
+@media (width >= 48rem) and (height >= 44rem) {
+  .route-panel .route-picture,
+  .route-panel .route-count { display: block; }
+}
+
+@media (width >= 80rem) {
+  [data-close="true"] .route-auto { width: 7.5rem; }
 }
 
 .route-stop {
@@ -71,6 +119,16 @@
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.1;
+}
+
+[data-close="true"] .route-label {
+  font-size: var(--text-body);
+  padding: 0.25rem 0.6rem;
+}
+
+/* Where the real auto is. */
+li[aria-current="step"] .route-label {
+  background: var(--color-rani);
 }
 
 .route-stop:hover .route-label,

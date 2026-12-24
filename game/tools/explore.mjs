@@ -77,7 +77,7 @@ const tests = {
       await page.context().close();
     }
   },
-  async "the keyboard alone, and a journey without made-up stops"() {
+  async "the keyboard alone, and the yatra as the website plans it"() {
     const page = await open("/game/explore?place=leh", LAPTOP);
     await page.getByRole("heading", { name: "Leh" }).waitFor();
     await page.getByRole("combobox").fill("goa");
@@ -87,9 +87,16 @@ const tests = {
     await page.getByRole("button", { name: "Kerala" }).focus();
     await page.keyboard.press("Enter");
     await page.getByRole("heading", { name: "Kochi" }).waitFor();
-    await page.getByRole("radio", { name: "Campaign journey" }).check({ force: true });
+    await page.getByRole("radio", { name: "The yatra" }).check({ force: true });
     await page.getByRole("heading", { name: "Jammu to Kanyakumari" }).waitFor();
-    assert.equal(await page.getByText("Date to be announced").count(), 2);
+    await page.getByText("Cities and dates can still change").waitFor();
+    assert.equal(await page.locator("g[role=button][aria-label*=stop]").count(), 16);
+    await page.getByRole("button", { name: "Drive the yatra" }).click();
+    await page.locator("g[aria-pressed=true][aria-label^=Amritsar]").waitFor();
+    await page.getByRole("button", { name: "Stop here" }).click();
+    await page.getByRole("button", { name: /^Goa/ }).last().click();
+    await page.getByRole("link", { name: "Play here" }).waitFor();
+    await page.waitForTimeout(2800);
     await shot(page, "explore-journey");
   },
   async "a crew votes, sees one place, and drives there together"() {

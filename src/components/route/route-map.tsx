@@ -33,84 +33,140 @@ const onTheLeft = new Set(["Jammu", "Amritsar", "Jaipur", "Ahmedabad", "Mumbai",
 /** Below this many pixels for one unit of the map, names would run into each other. */
 const ROOM_FOR_NAMES = 0.48;
 
+/** The scroll is counted in stops. All of India shows for a moment before the first one and after the last one. */
+const BEFORE = 0.7;
+const AFTER = 1.3;
+/** How far you scroll for one stop, as a share of the screen's height. */
+const STRIDE = 0.42;
+
 const stateOf = (index: number, current: number): RouteState => (index < current ? "visited" : index === current ? "current" : "upcoming");
+const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
+
+/** The auto rests a little at every city, then pulls away gently. */
+function rest(stops: number) {
+  const city = Math.floor(stops);
+  const t = clamp((stops - city - 0.2) / 0.76, 0, 1);
+  return city + t * t * (3 - 2 * t);
+}
 
 /**
- * The whole yatra on a map of India. Visitors drive the auto themselves: press a city, drag the auto along the road,
- * or let it run from end to end. Where the real auto is comes from `current` and is only ever said in words on the sign.
+ * The whole yatra on a big map of India. The map stays on screen while you scroll, and the scroll drives the auto from
+ * the first city to the last with the map gliding along. Pressing a city, the arrows, dragging the auto and the
+ * "Drive the yatra" button all move the same scroll. Where the real auto is comes from `current` and is only ever said
+ * in words and marked on its city.
  */
 export function RouteMap({ stops, current, sample, updatedAt }: RouteMapProps) {
   const road = useMemo(() => buildRoad(stops), [stops]);
-  const home = Math.max(current, 0);
   const last = stops.length - 1;
   const reduced = useReducedMotion();
 
-  const [shown, setShown] = useState(home);
+  const [shown, setShown] = useState(0);
   const [riding, setRiding] = useState(false);
-  const [whole, setWhole] = useState(true);
+  /** Set by the button. Otherwise the scroll decides. */
+  const [whole, setWhole] = useState(false);
   const [honks, setHonks] = useState(0);
-  const [arrivals, setArrivals] = useState(0);
+  /** Somebody asked for this city, so screen readers say it. Cities that scroll by are not read out. */
+  const [asked, setAsked] = useState(false);
 
+  const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const land = useRef<SVGGElement>(null);
   const driven = useRef<SVGPathElement>(null);
   const auto = useRef<HTMLDivElement>(null);
   const names = useRef<HTMLOListElement>(null);
   /** Where the auto is, counted in stops, and what the map is looking at. Changed many times a second, so not in state. */
-  const now = useRef({ progress: home, x: 0, y: 0, zoom: 0 });
-  const wholeNow = useRef(true);
-  const drive = useRef<{ stop: () => void } | null>(null);
-  const trip = useRef(0);
-  const dragging = useRef(false);
-  const inView = useInView(stage, { margin: "80px" });
+  const now = useRef({ progress: 0, x: 0, y: 0, zoom: 0, left: 0, top: 0 });
+  const wholeNow = useRef(false);
+  /** While a hand holds the auto, the hand decides and not the scroll. */
+  const held = useRef<number | null>(null);
+  const swallow = useRef(false);
+  const ridden = useRef<{ stop: () => void } | null>(null);
+  const inView = useInView(track, { margin: "80px" });
 
-  /** Puts everything where `now` says. `snap` skips the camera's glide. */
+  /** How far the page is through the track, in stops. Below 0 and past the last stop all of India shows. */
+  const scrolled = useCallback(() => {
+    const [long, tall] = [track.current!, stage.current!];
+    const share = (tall.getBoundingClientRect().top - long.getBoundingClientRect().top) / Math.max(long.offsetHeight - tall.offsetHeight, 1);
+    return clamp(share, 0, 1) * (BEFORE + last + AFTER) - BEFORE;
+  }, [last]);
+
+  /** Where the page has to be for the auto to stand at a stop. */
+  const pageAt = useCallback((stop: number) => {
+    const long = track.current!;
+    const free = long.offsetHeight - stage.current!.offsetHeight;
+    const pinned = parseFloat(getComputedStyle(stage.current!).top) || 0;
+    return window.scrollY + long.getBoundingClientRect().top - pinned + (free * (BEFORE + stop + 0.1)) / (BEFORE + last + AFTER);
+  }, [last]);
+
+  /** Moves the auto and the map one step nearer to where they should be. True once they are there. */
   const draw = useCallback((snap: boolean) => {
-    const box = stage.current;
-    if (!box || !land.current || !auto.current || !names.current) return false;
+    const [box, card] = [stage.current, panel.current];
+    if (!box || !card || !land.current || !auto.current || !names.current) return false;
     const [width, height] = [box.clientWidth, box.clientHeight];
     if (!width || !height) return false;
     const at = now.current;
+    const first = !at.zoom;
+
+    const scroll = scrolled();
+    const aim = held.current ?? clamp(rest(scroll), 0, last);
+    at.progress += (aim - at.progress) * (snap || first || held.current !== null ? 1 : 0.2);
+    if (Math.abs(aim - at.progress) < 0.002) at.progress = aim;
     const spot = road.locate(at.progress);
 
-    const fit = Math.min(width / (india.width + 20), height / (india.height + 20));
-    const goal = wholeNow.current ? { x: india.width / 2, y: india.height / 2, zoom: fit } : { x: spot.x, y: spot.y, zoom: Math.max(fit * 2, 1.25) };
-    const glide = snap || !at.zoom ? 1 : 0.12;
-    at.x += (goal.x - at.x) * glide;
-    at.y += (goal.y - at.y) * glide;
-    at.zoom += (goal.zoom - at.zoom) * glide;
-    const still = Math.abs(goal.x - at.x) + Math.abs(goal.y - at.y) < 0.2 && Math.abs(goal.zoom - at.zoom) < 0.0005;
+    // The card stands beside the map, or under it on phones. The map keeps to the room that is left.
+    const beside = card.offsetWidth < width * 0.6;
+    const room = beside
+      ? { left: card.offsetLeft + card.offsetWidth, top: 0, right: width, bottom: height }
+      : { left: 0, top: 0, right: width, bottom: card.offsetTop };
+    const fit = Math.min((room.right - room.left) / (india.width + 90), (room.bottom - room.top) / (india.height + 90));
+    const close = Math.max(clamp(width / 720, 1.15, 1.9), fit * 1.6);
+    const far = wholeNow.current || (held.current === null && (scroll < -BEFORE * 0.35 || scroll > last + AFTER * 0.45));
+    const goal = {
+      ...(far ? { x: india.width / 2, y: india.height / 2 + 10, zoom: fit } : { x: spot.x, y: spot.y, zoom: close }),
+      left: (room.left + room.right) / 2,
+      top: (room.top + room.bottom) / 2,
+    };
+    const glide = snap || first ? 1 : 0.11;
+    let off = 0;
+    for (const key of ["x", "y", "zoom", "left", "top"] as const) {
+      at[key] += (goal[key] - at[key]) * glide;
+      off += Math.abs(goal[key] - at[key]) * (key === "zoom" ? 400 : 1);
+    }
 
-    const left = width / 2 - at.x * at.zoom;
-    const top = height / 2 - at.y * at.zoom;
+    const left = at.left - at.x * at.zoom;
+    const top = at.top - at.y * at.zoom;
     land.current.setAttribute("transform", `translate(${left} ${top}) scale(${at.zoom})`);
     driven.current?.setAttribute("stroke-dashoffset", String(1 - spot.driven));
-    driven.current?.setAttribute("stroke-width", String(8 / at.zoom));
+    driven.current?.setAttribute("stroke-width", String((at.zoom > 1 ? 11 : 8) / at.zoom));
     auto.current.style.transform = `translate(${left + spot.x * at.zoom}px, ${top + spot.y * at.zoom}px)`;
+    box.dataset.close = String(at.zoom > 1);
     names.current.dataset.names = at.zoom > ROOM_FOR_NAMES ? "all" : "few";
     road.points.forEach((p, i) => {
       const item = names.current!.children[i] as HTMLElement;
       item.style.transform = `translate(${left + p.x * at.zoom}px, ${top + p.y * at.zoom}px)`;
       item.dataset.reached = String(i <= at.progress + 0.02);
     });
-    return still;
-  }, [road]);
+    setShown(Math.round(at.progress));
+    return off < 0.4 && at.progress === aim;
+  }, [last, road, scrolled]);
 
-  // The camera glides after the auto for as long as the map is on screen, and rests once it has caught up.
+  // Draws only while the map is on screen and something still has to move.
   const wake = useRef(() => {});
   useEffect(() => {
     if (!inView) return;
     let frame = 0;
-    const tick = () => {
-      frame = draw(Boolean(reduced)) && !drive.current && !dragging.current ? 0 : requestAnimationFrame(tick);
-    };
-    wake.current = () => { frame ||= requestAnimationFrame(tick); };
-    wake.current();
+    const tick = () => { frame = draw(Boolean(reduced)) ? 0 : requestAnimationFrame(tick); };
+    const start = () => { frame ||= requestAnimationFrame(tick); };
+    wake.current = start;
+    start();
     const resized = new ResizeObserver(() => draw(true));
     resized.observe(stage.current!);
+    window.addEventListener("scroll", start, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       resized.disconnect();
+      window.removeEventListener("scroll", start);
       wake.current = () => {};
     };
   }, [draw, inView, reduced]);
@@ -122,85 +178,68 @@ export function RouteMap({ stops, current, sample, updatedAt }: RouteMapProps) {
   };
 
   const stop = useCallback(() => {
-    trip.current++;
-    drive.current?.stop();
-    drive.current = null;
+    ridden.current?.stop();
+    ridden.current = null;
     setRiding(false);
   }, []);
 
-  /** Drives to a stop. Resolves to false when something else took the wheel on the way. */
-  const driveTo = useCallback((to: number, seconds: number) => {
-    const mine = ++trip.current;
-    drive.current?.stop();
-    const from = now.current.progress;
-    return new Promise<boolean>((done) => {
-      const arrive = () => {
-        if (mine !== trip.current) return done(false);
-        now.current.progress = to;
-        drive.current = null;
-        setShown(to);
-        setArrivals((n) => n + 1);
-        wake.current();
-        done(true);
-      };
-      if (reduced || from === to) return arrive();
-      drive.current = animate(from, to, {
-        duration: seconds,
-        ease: [0.45, 0, 0.2, 1],
-        onUpdate: (value) => {
-          now.current.progress = value;
-          setShown(Math.round(value));
-        },
-        onComplete: arrive,
-      });
-      wake.current();
-    });
-  }, [reduced]);
-
-  // The crew moved the real auto, so this one goes there too.
-  const placed = useRef(home);
+  // Whoever scrolls, taps or presses a key takes the wheel back.
   useEffect(() => {
-    if (placed.current === home) return;
-    placed.current = home;
-    void driveTo(home, 1.4);
-  }, [home, driveTo]);
-
+    if (!riding) return;
+    const listeners = new AbortController();
+    for (const type of ["wheel", "touchmove", "keydown"]) window.addEventListener(type, stop, { passive: true, signal: listeners.signal });
+    return () => listeners.abort();
+  }, [riding, stop]);
   useEffect(() => stop, [stop]);
 
-  const goTo = (to: number) => {
-    setRiding(false);
-    void driveTo(to, Math.min(0.7 + Math.abs(to - now.current.progress) * 0.25, 2.6));
+  const goTo = useCallback((to: number, jump = false) => {
+    stop();
+    window.scrollTo({ top: pageAt(to), behavior: jump || reduced ? "instant" : "smooth" });
+  }, [pageAt, reduced, stop]);
+
+  const ask = (to: number) => {
+    setAsked(true);
+    goTo(to);
+  };
+
+  // The crew moved the real auto, so this one goes there too.
+  const placed = useRef(current);
+  useEffect(() => {
+    if (placed.current === current) return;
+    placed.current = current;
+    goTo(Math.max(current, 0));
+  }, [current, goTo]);
+
+  /** Scrolls the page from here to the last city. */
+  const ride = () => {
+    if (riding) return stop();
+    setAsked(false);
+    look(false);
+    const from = now.current.progress > last - 0.5 ? 0 : clamp(scrolled(), 0, last);
+    const end = pageAt(last);
+    if (reduced) return goTo(Math.min(Math.floor(from + 0.05) + 1, last));
+    window.scrollTo({ top: pageAt(from) , behavior: "instant" });
+    setRiding(true);
+    ridden.current = animate(window.scrollY, end, {
+      duration: (last - from) * 1.7,
+      ease: "linear",
+      onUpdate: (top) => window.scrollTo({ top, behavior: "instant" }),
+      onComplete: stop,
+    });
   };
 
   /** Zoomed out on a phone the stops are closer together than a fingertip, so the nearest one to the finger counts. */
   const press = (event: React.MouseEvent, i: number) => {
-    if (!event.detail || names.current?.dataset.names === "all") return goTo(i);
-    const box = stage.current!.getBoundingClientRect();
-    const at = now.current;
-    const x = at.x + (event.clientX - box.left - box.width / 2) / at.zoom;
-    const y = at.y + (event.clientY - box.top - box.height / 2) / at.zoom;
-    const far = road.points.map((p) => Math.hypot(p.x - x, p.y - y));
-    goTo(far.indexOf(Math.min(...far)));
+    if (!event.detail || names.current?.dataset.names === "all") return ask(i);
+    const to = onMap(event.clientX, event.clientY);
+    const far = road.points.map((p) => Math.hypot(p.x - to.x, p.y - to.y));
+    ask(far.indexOf(Math.min(...far)));
   };
 
-  const ride = async () => {
-    if (riding) return stop();
-    let next = Math.floor(now.current.progress + 0.001) + 1;
-    if (next > last) {
-      now.current.progress = 0;
-      setShown(0);
-      next = 1;
-    }
-    setRiding(true);
-    look(false);
-    for (; next <= last; next++) {
-      if (!(await driveTo(next, 1.5))) return;
-      const mine = trip.current;
-      await new Promise((rest) => setTimeout(rest, 1100));
-      if (mine !== trip.current) return;
-    }
-    setRiding(false);
-    look(true);
+  const onMap = (clientX: number, clientY: number) => {
+    const box = stage.current!.getBoundingClientRect();
+    const at = now.current;
+    return { x: at.x + (clientX - box.left - at.left) / at.zoom, y: at.y + (clientY - box.top - at.top) / at.zoom };
   };
 
   const honk = () => {
@@ -213,124 +252,119 @@ export function RouteMap({ stops, current, sample, updatedAt }: RouteMapProps) {
     if (event.button) return;
     const handle = event.currentTarget;
     const start = { x: event.clientX, y: event.clientY };
-    const box = stage.current!.getBoundingClientRect();
     handle.setPointerCapture(event.pointerId);
     const move = (moved: PointerEvent) => {
-      if (!dragging.current && Math.hypot(moved.clientX - start.x, moved.clientY - start.y) < 6) return;
-      if (!dragging.current) {
+      if (held.current === null) {
+        if (Math.hypot(moved.clientX - start.x, moved.clientY - start.y) < 6) return;
         stop();
-        dragging.current = true;
-        wake.current();
       }
-      const at = now.current;
       // The hand holds the middle of the auto, the road is under its wheels.
-      const reach = handle.offsetHeight / 2;
-      at.progress = road.nearest({
-        x: at.x + (moved.clientX - box.left - box.width / 2) / at.zoom,
-        y: at.y + (moved.clientY + reach - box.top - box.height / 2) / at.zoom,
-      });
-      setShown(Math.round(at.progress));
+      held.current = road.nearest(onMap(moved.clientX, moved.clientY + handle.offsetHeight / 2));
+      wake.current();
     };
     const letGo = () => {
       handle.removeEventListener("pointermove", move);
       handle.removeEventListener("pointerup", letGo);
       handle.removeEventListener("pointercancel", letGo);
-      if (!dragging.current) return;
-      dragging.current = false;
+      if (held.current === null) return;
+      const to = Math.round(held.current);
+      held.current = null;
       swallow.current = true;
       setTimeout(() => { swallow.current = false; }, 0);
-      void driveTo(Math.round(now.current.progress), 0.35);
+      goTo(to, true);
+      wake.current();
     };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", letGo);
     handle.addEventListener("pointercancel", letGo);
   };
-  const swallow = useRef(false);
 
   return (
-    <section id="journey" className="relative overflow-x-clip bg-cobalt pb-band pt-[calc(var(--spacing-band)+2.5rem)] text-white lg:pt-band">
-      <Container className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <div className="lg:col-start-1 lg:row-start-1">
-          <h2 className="font-display text-poster">One city <br />at a time</h2>
-          <p className="mt-6 max-w-copy text-lead">
+    <section id="journey" className="relative bg-cobalt text-white">
+      <Container className="grid gap-x-12 gap-y-6 pb-10 pt-[calc(var(--spacing-band)+2.5rem)] lg:grid-cols-2 lg:items-end">
+        <h2 className="font-display text-poster">One city <br />at a time</h2>
+        <div>
+          <p className="max-w-copy text-lead">
             <strong className="font-bold">
               {current < 0 ? `The auto leaves ${stops[0].city} on ${stops[0].date}.` : `The auto is in ${stops[current].city}.`}
             </strong>{" "}
-            {current < 0 ? "Until then, take it for a spin yourself." : "The crew moves it by hand, a little late. Take it for a spin yourself."}
+            Scroll to drive it all the way down India.
           </p>
           {current >= 0 && updatedAt && <p className="mt-2">Last moved {inIst(updatedAt, { day: "numeric", month: "long" })}</p>}
-          {sample && <SampleTag className="mt-5">Route plan. Cities and dates can still change</SampleTag>}
-          <div className="mt-6 flex flex-wrap gap-3">
-            <CampaignButton onClick={ride}>
-              {riding ? <Pause aria-hidden className="size-5" fill="currentColor" /> : <Play aria-hidden className="size-5" fill="currentColor" />}
-              {riding ? "Stop here" : "Drive the yatra"}
-            </CampaignButton>
-            <CampaignButton variant="signal" onClick={() => look(!whole)}>
-              {whole ? <ZoomIn aria-hidden className="size-5" /> : <Maximize2 aria-hidden className="size-5" />}
-              {whole ? "Follow the auto" : "Whole India"}
-            </CampaignButton>
-          </div>
+          {sample && <SampleTag className="mt-4">Route plan. Cities and dates can still change</SampleTag>}
         </div>
-
-        <div className="mt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
-          <div className="lg:sticky lg:top-[calc(var(--header-height)+1rem)]">
-          <div ref={stage} className="route-stage relative overflow-clip rounded-cell">
-            <svg aria-hidden className="absolute inset-0 size-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <g ref={land}>
-                <path d={india.outline} transform="translate(9 12)" fill="var(--color-ink)" />
-                <path d={india.outline} fill="var(--color-mint)" />
-                <path d={india.states} stroke="var(--color-mint-shade)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
-                <path d={road.path} stroke="var(--color-ink)" strokeWidth={13} vectorEffect="non-scaling-stroke" />
-                <path d={road.path} stroke="var(--color-white)" strokeWidth={2} strokeDasharray="6 8" strokeLinecap="butt" vectorEffect="non-scaling-stroke" />
-                <path ref={driven} d={road.path} pathLength={1} stroke="var(--color-rani)" strokeDasharray="1 1" strokeDashoffset={1} strokeLinecap="butt" />
-              </g>
-            </svg>
-
-            <ol ref={names} aria-label="Cities on the route, north to south" className="route-names">
-              {stops.map((city, i) => (
-                <li key={city.city} className="absolute left-0 top-0 size-0" aria-current={i === current ? "step" : undefined}>
-                  <button
-                    type="button"
-                    aria-pressed={i === shown}
-                    onClick={(event) => press(event, i)}
-                    data-end={i === 0 || i === last || undefined}
-                    className={cn("route-stop group", onTheLeft.has(city.city) && "route-stop-left")}
-                  >
-                    <span aria-hidden className="route-dot" />
-                    <span className="route-label">{city.city}</span>
-                    <span className="sr-only">, {routeStateLabel[stateOf(i, current)].toLowerCase()}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-
-            <div ref={auto} className="pointer-events-none absolute left-0 top-0 size-0">
-              {arrivals > 0 && <span key={arrivals} aria-hidden className="route-ping" />}
-              <button
-                type="button"
-                aria-label="Horn. Drag to drive the auto along the route"
-                onDragStart={(event) => event.preventDefault()}
-                onPointerDown={grab}
-                onClick={() => !swallow.current && honk()}
-                className="route-auto pointer-events-auto absolute cursor-grab touch-none active:cursor-grabbing"
-              >
-                <Auto key={honks} decorative sizes="96px" honking={honks > 0} />
-              </button>
-            </div>
-          </div>
-          <p className="mt-3 text-small">Drag the auto, or press a city. Map of India: DataMeet, CC BY 4.0.</p>
-          </div>
-        </div>
-
-        <RoadSign kind="painted" className="mx-auto mt-8 w-full max-w-md [--posts:0rem] lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-10 lg:self-end">
-          <CitySign stops={stops} current={current} shown={shown} quiet={riding} onPick={goTo} />
-        </RoadSign>
       </Container>
+
+      <div ref={track} className="route-track" style={{ "--strides": (BEFORE + last + AFTER) * STRIDE } as React.CSSProperties}>
+        <div ref={stage} className="route-stage">
+          <svg aria-hidden className="absolute inset-0 size-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <g ref={land}>
+              <path d={india.outline} transform="translate(9 12)" fill="var(--color-ink)" />
+              <path d={india.outline} fill="var(--color-mint)" />
+              <path d={india.states} stroke="var(--color-mint-shade)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+              <path d={road.path} className="route-tar" stroke="var(--color-ink)" vectorEffect="non-scaling-stroke" />
+              <path d={road.path} stroke="var(--color-white)" strokeWidth={2.5} strokeDasharray="8 10" strokeLinecap="butt" vectorEffect="non-scaling-stroke" />
+              <path ref={driven} d={road.path} pathLength={1} stroke="var(--color-rani)" strokeDasharray="1 1" strokeDashoffset={1} strokeLinecap="butt" />
+            </g>
+          </svg>
+
+          <ol ref={names} aria-label="Cities on the route, north to south">
+            {stops.map((city, i) => (
+              <li key={city.city} className="absolute left-0 top-0 size-0" aria-current={i === current ? "step" : undefined}>
+                <button
+                  type="button"
+                  aria-pressed={i === shown}
+                  onClick={(event) => press(event, i)}
+                  // The map follows the keyboard, so the city in focus is never off the screen.
+                  onFocus={(event) => event.currentTarget.matches(":focus-visible") && ask(i)}
+                  data-end={i === 0 || i === last || undefined}
+                  className={cn("route-stop group", onTheLeft.has(city.city) && "route-stop-left")}
+                >
+                  <span aria-hidden className="route-dot" />
+                  <span className="route-label">{city.city}</span>
+                  <span className="sr-only">, {routeStateLabel[stateOf(i, current)].toLowerCase()}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <div ref={auto} className="pointer-events-none absolute left-0 top-0 size-0">
+            {shown > 0 && <span key={shown} aria-hidden className="route-ping" />}
+            <button
+              type="button"
+              aria-label="Horn. Drag to drive the auto along the route"
+              onDragStart={(event) => event.preventDefault()}
+              onPointerDown={grab}
+              onClick={() => !swallow.current && honk()}
+              className="route-auto pointer-events-auto absolute cursor-grab touch-none active:cursor-grabbing"
+            >
+              <Auto key={honks} decorative sizes="144px" honking={honks > 0} />
+            </button>
+          </div>
+
+          <div ref={panel} className="route-panel">
+            <div className="mb-3 flex gap-2">
+              <CampaignButton size="compact" onClick={ride}>
+                {riding ? <Pause aria-hidden className="size-5" fill="currentColor" /> : <Play aria-hidden className="size-5" fill="currentColor" />}
+                {riding ? "Stop here" : "Drive the yatra"}
+              </CampaignButton>
+              <CampaignButton size="compact" variant="secondary" onClick={() => look(!whole)}>
+                {whole ? <ZoomIn aria-hidden className="size-5" /> : <Maximize2 aria-hidden className="size-5" />}
+                {whole ? "Follow the auto" : "Whole India"}
+              </CampaignButton>
+            </div>
+            <RoadSign kind="painted" className="w-full [--posts:0rem]">
+              <CitySign stops={stops} current={current} shown={shown} quiet={!asked} onPick={ask} />
+            </RoadSign>
+          </div>
+          <p className="route-credit">Map: DataMeet, CC BY 4.0</p>
+        </div>
+      </div>
     </section>
   );
 }
 
-type CitySignProps = { stops: readonly Stop[]; current: number; shown: number; /** While the auto runs on its own, screen readers are not read every city. */ quiet: boolean; onPick: (index: number) => void };
+type CitySignProps = { stops: readonly Stop[]; current: number; shown: number; /** Not read out by screen readers. */ quiet: boolean; onPick: (index: number) => void };
 
 /** The city the auto is at: when the crew plans to be there, what happens, and the same city in the game. */
 function CitySign({ stops, current, shown, quiet, onPick }: CitySignProps) {
@@ -351,10 +385,10 @@ function CitySign({ stops, current, shown, quiet, onPick }: CitySignProps) {
         <p className="text-body">{stop.happening}</p>
       </div>
       {road.picture && <Image key={road.picture} src={road.picture} alt="" width={640} height={300} sizes="(min-width: 1024px) 26rem, 90vw" className="route-picture mt-4 aspect-[640/200] w-full rounded-control object-cover" />}
-      <CampaignButton href={road.href} prefetch={false} variant="secondary" className="mt-4 w-full font-body">
+      <CampaignButton href={road.href} prefetch={false} variant="secondary" size="compact" className="mt-3 w-full font-body">
         {road.picture ? `Play in ${stop.city}` : "Play the game"}
       </CampaignButton>
-      <p className="mt-3 font-body text-small text-ink">Stop {shown + 1} of {stops.length}</p>
+      <p className="route-count mt-2 font-body text-small text-ink">Stop {shown + 1} of {stops.length}</p>
     </div>
   );
 }
