@@ -120,7 +120,7 @@ const tries = {
   async "check the browser protections"() {
     const h = (await fetch(`${WEB}/game`)).headers;
     const csp = h.get("content-security-policy") ?? "";
-    for (const part of ["default-src 'self'", "frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'"]) assert.ok(csp.includes(part), part);
+    for (const part of ["default-src 'self'", "frame-ancestors 'self'", "object-src 'none'", "base-uri 'self'"]) assert.ok(csp.includes(part), part);
     assert.equal(h.get("x-content-type-options"), "nosniff");
     assert.ok(h.get("strict-transport-security"), "no Strict-Transport-Security");
     assert.equal(h.get("x-powered-by"), null);

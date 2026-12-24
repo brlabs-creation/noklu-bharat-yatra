@@ -5,13 +5,14 @@ import { Burst } from "@/components/primitives/burst";
 import { CampaignButton } from "@/components/primitives/campaign-button";
 import { game } from "@/content/game";
 import { cn } from "@/lib/cn";
+import { peep } from "@/lib/horn";
 import { Auto } from "./auto";
 
 /** After this many honks. */
 const enough = 3;
 
 /**
- * Press the auto, or the round horn beside it, and it honks. Silent: you see it, you do not hear it.
+ * Press the auto, or the round horn beside it, and it honks.
  * Keep at it and the driver offers you the wheel, which opens the game.
  * On laptops this spans two columns of the hero grid: the auto, then the horn.
  */
@@ -32,6 +33,7 @@ export function HonkAuto({ sizes, className }: { sizes: string; className?: stri
         onClick={() => {
           setHonks((n) => n + 1);
           setHonking(true);
+          peep();
         }}
         className="group block w-full cursor-pointer rounded-cell lg:grid lg:grid-cols-subgrid lg:col-span-2"
       >

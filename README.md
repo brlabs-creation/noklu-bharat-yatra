@@ -25,7 +25,7 @@ The site has two modes, fixed when it is built.
 | `/states` and `/design-system` | Open | 404 |
 | Search engines | Kept out | Allowed once `SITE_URL` is set |
 
-A fact in `src/content/campaign.ts` marked `sample: true` never reaches the live site. When NoKlu confirms it, put in the real value and set `sample: false`.
+A fact in `src/content/campaign.ts` marked `sample: true` never reaches the live site, except the route plan, which is marked as a plan there. When NoKlu confirms it, put in the real value and set `sample: false`.
 
 ## Environment variables
 
@@ -64,7 +64,7 @@ Any Node host behind a proxy also works: `npm run build`, then `npm run start`. 
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Database access rules, dare limits, live mode never showing samples, text rules |
+| `npm test` | Database access rules, dare limits, live mode showing no samples but the route plan, text rules |
 | `npm run typecheck` | Route types, then `tsc` |
 | `npm run test:game` | The game's rules, server, database and share cards |
 | `npm run audit:assets` | Every file of the game has a credit and a checked licence |

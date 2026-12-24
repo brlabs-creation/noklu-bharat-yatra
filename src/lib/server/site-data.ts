@@ -17,7 +17,7 @@ export type SiteData = {
   daresPreview: boolean;
 };
 
-/** Everything on the page that the team can change. Never throws, and never puts a sample on the live site. */
+/** Everything on the page that the team can change. Never throws. The route plan is the one sample the live site shows. */
 export async function getSiteData(): Promise<SiteData> {
   "use cache";
   if (!canRead()) {
@@ -38,7 +38,8 @@ function fromContent(): SiteData {
   const shown = (piece: { sample: boolean }) => !piece.sample || showSamples;
   return {
     preorders: shown(preorders) ? { count: preorders.count, updatedAt: null, milestones: preorders.milestones, sample: preorders.sample } : null,
-    route: shown(route) ? { stops: route.stops, current: route.current, updatedAt: null, sample: route.sample } : null,
+    // The route plan is up on the live site too, marked as a plan. Without a database nobody can say where the auto is.
+    route: { stops: route.stops, current: shown(route) ? route.current : -1, updatedAt: null, sample: route.sample },
     postcards: shown(postcards) ? postcards : { cards: [], sample: false },
     faqs: faqs.filter((faq) => faq.answer || showSamples),
     dares: shown(dares) ? { wall: dares.wall, sample: dares.sample } : { wall: [], sample: false },

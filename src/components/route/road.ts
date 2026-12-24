@@ -1,75 +1,55 @@
 import type { Stop } from "@/content/campaign";
 
-/** The road, worked out from the stops' real latitude and longitude. No outline of India is drawn anywhere: the road is the map. */
-
-const WIDTH = 358;
-const TOP = 6;
-const PER_DEGREE = 31;
-/** A degree of longitude is this much shorter than one of latitude halfway down the route. */
-const SQUEEZE = 0.94;
-/** Room on the left for the names of the western cities. */
-const LEFT = 112;
-/** Room under the last stop for its name. */
-const FOOT = 34;
 const STEPS = 24;
 
-/**
- * Close neighbours are nudged up or down a few units so both names can be read and pressed. 31 units are one degree
- * of latitude, so the biggest nudge, at Kanyakumari, is about two thirds of a degree. Everything else sits where it really is.
- */
-const nudge: Record<string, number> = { Jammu: -6, Amritsar: 6, Vadodara: 3, Mumbai: -4, Pune: 4, Kochi: 9, Thiruvananthapuram: 8, Kanyakumari: 20 };
+/** Latitude and longitude to a place on the outline in india.ts. */
+const place = ({ lat, lon }: Stop) => ({ x: lon * 33.333 - 2239.64, y: 1363.23 - lat * 35.998 });
 
 type Point = { x: number; y: number };
-
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** The road through the stops, in the measure of the map. */
 export function buildRoad(stops: readonly Stop[]) {
-  const north = Math.max(...stops.map((s) => s.lat));
-  const west = Math.min(...stops.map((s) => s.lon));
-  const points = stops.map(({ city, lat, lon }) => ({
-    x: LEFT + (lon - west) * SQUEEZE * PER_DEGREE,
-    y: TOP + (north - lat) * PER_DEGREE + (nudge[city] ?? 0),
-  }));
-  const height = Math.round(Math.max(...points.map((p) => p.y)) + FOOT);
+  const points = stops.map(place);
 
-  // Each stretch is a curve that leaves a stop in the direction the road was already going.
-  const bend = (i: number, axis: "x" | "y") => {
-    const before = points[i - 1] ?? points[i];
-    const after = points[i + 1] ?? points[i];
-    return (after[axis] - before[axis]) / 8;
-  };
+  // Each stretch bows out a little, to one side and then the other, like a road and not like a ruler.
   const stretches = points.slice(1).map((end, i) => {
     const start = points[i];
-    const c1 = { x: start.x + bend(i, "x"), y: start.y + bend(i, "y") };
-    const c2 = { x: end.x - bend(i + 1, "x"), y: end.y - bend(i + 1, "y") };
-    const at = (t: number, axis: "x" | "y") =>
-      (1 - t) ** 3 * start[axis] + 3 * (1 - t) ** 2 * t * c1[axis] + 3 * (1 - t) * t ** 2 * c2[axis] + t ** 3 * end[axis];
+    const side = i % 2 ? 0.17 : -0.17;
+    const bend = { x: (start.x + end.x) / 2 - (end.y - start.y) * side, y: (start.y + end.y) / 2 + (end.x - start.x) * side };
+    const at = (t: number, axis: "x" | "y") => (1 - t) ** 2 * start[axis] + 2 * (1 - t) * t * bend[axis] + t ** 2 * end[axis];
     const samples = Array.from({ length: STEPS + 1 }, (_, step) => ({ x: at(step / STEPS, "x"), y: at(step / STEPS, "y") }));
-    const lengths = samples.slice(1).map((p, step) => Math.hypot(p.x - samples[step].x, p.y - samples[step].y));
-    return { c1, c2, end, samples, lengths, length: lengths.reduce((a, b) => a + b, 0) };
+    const length = samples.slice(1).reduce((sum, p, step) => sum + Math.hypot(p.x - samples[step].x, p.y - samples[step].y), 0);
+    return { bend, end, samples, length };
   });
   const total = stretches.reduce((sum, s) => sum + s.length, 0);
 
   const n = (value: number) => value.toFixed(1);
-  const path = `M${n(points[0].x)} ${n(points[0].y)}` + stretches.map(({ c1, c2, end }) =>
-    `C${n(c1.x)} ${n(c1.y)} ${n(c2.x)} ${n(c2.y)} ${n(end.x)} ${n(end.y)}`).join("");
+  const path = `M${n(points[0].x)} ${n(points[0].y)}` + stretches.map(({ bend, end }) => `Q${n(bend.x)} ${n(bend.y)} ${n(end.x)} ${n(end.y)}`).join("");
 
   /** `progress` counts stops: 3 is the fourth city, 3.5 is halfway to the fifth. `driven` is the share of the whole road, 0 to 1. */
   const locate = (progress: number): Point & { driven: number } => {
-    const i = Math.min(Math.floor(progress), stretches.length - 1);
-    const { samples, lengths, length } = stretches[i];
+    const i = Math.min(Math.max(Math.floor(progress), 0), stretches.length - 1);
+    const { samples, length } = stretches[i];
+    const into = Math.min(Math.max(progress - i, 0), 1) * STEPS;
+    const step = Math.min(Math.floor(into), STEPS - 1);
     const before = stretches.slice(0, i).reduce((sum, s) => sum + s.length, 0);
-    const into = (progress - i) * length;
-    let left = into;
-    let step = 0;
-    while (step < STEPS - 1 && left > lengths[step]) left -= lengths[step++];
-    const t = Math.min(left / lengths[step], 1);
     return {
-      x: mix(samples[step].x, samples[step + 1].x, t),
-      y: mix(samples[step].y, samples[step + 1].y, t),
-      driven: (before + into) / total,
+      x: mix(samples[step].x, samples[step + 1].x, into - step),
+      y: mix(samples[step].y, samples[step + 1].y, into - step),
+      driven: (before + (into / STEPS) * length) / total,
     };
   };
 
-  return { width: WIDTH, height, points, path, locate };
+  /** The place on the road nearest to a point on the map, as progress. For dragging the auto. */
+  const nearest = (to: Point) => {
+    let best = { distance: Infinity, progress: 0 };
+    stretches.forEach(({ samples }, i) => samples.forEach((p, step) => {
+      const distance = Math.hypot(p.x - to.x, p.y - to.y);
+      if (distance < best.distance) best = { distance, progress: i + step / STEPS };
+    }));
+    return best.progress;
+  };
+
+  return { points, path, locate, nearest };
 }

@@ -34,7 +34,7 @@ Until an item here is settled, the live site leaves it out or says it is coming.
 | One ₹420 assorted box of 6, or three separate products? | The brief prices one mixed box, so all three cards add that box. Price, tax, shipping, contents and stock all need a yes | Showing a price |
 | Milestones: 100, 250, 500, 1,000, 2,500, 5,000? | Used as samples | Showing the tracker |
 | Reward for each milestone | None supplied. The previews use rewards I made up, such as "Buyer names auto" | Showing the tracker |
-| City order, dates and what happens in each | 16 cities, Jammu to Kanyakumari, are in the brief as placeholders. The dates and one-line plans in previews are made up | Showing the route |
+| City order, dates and what happens in each | 16 cities, Jammu to Kanyakumari, are in the brief as placeholders. The dates and one-line plans are made up. BR Labs asked for them on the live site, where they are marked "Route plan. Cities and dates can still change" | Launch |
 | Ingredients, taste notes and nutrition | Only the pack front is visible. The opened card says the list is still to come. The flavour pitch lines are written for this site | Launch |
 | Does the pre-order bar stay in the sticky header? | Yes, as the PDF asks | Nothing |
 | Dare limit of 80 characters? | Used. In both briefs | Opening dares |
@@ -45,7 +45,7 @@ Until an item here is settled, the live site leaves it out or says it is coming.
 | One dare per order? | Built that way. The brief does not say | Opening dares |
 | Can a picked dare be painted on the real auto? | Never promised. The plate on screen only shows how a line would look | Nothing |
 | Hydration, Energy and Vitamin wording | Printed on the packs, so it is shown only as pack wording. Ask a food-label consultant before advertising with it | Launch |
-| Route map outline | The map draws the cities and the road, with no border of India. A border needs Survey of India approval | Only if you want a border |
+| Route map outline | The map now draws India and its states, from DataMeet's copy of the Survey of India boundary. Using it needs Survey of India approval | Launch |
 | How are phone numbers from orders kept, and for how long? | Needs a line in the privacy policy before dares open | Opening dares |
 | Analytics? | None installed. Nothing is tracked | Nothing |
 | Website address | Not set, so search engines are told to stay away | Launch |
@@ -55,7 +55,7 @@ Until an item here is settled, the live site leaves it out or says it is coming.
 | Question | What it does now | Blocks |
 | --- | --- | --- |
 | Is the game approved as a NoKlu game, with the logo in it? | It carries the logo and "A NoKlu experience". Until the answer is yes, its footer says "Not an official product of any brand" | Launch |
-| May the game show a map of India with state borders? | It does, with an open outline (DataMeet). The website's own map leaves borders out because a border needs Survey of India approval | Launch |
+| May the game show a map of India with state borders? | It does, with the same open outline as the route map (DataMeet) | Launch |
 | Who hosts the game server and database? | Nobody yet. Visitors can practise alone, but not play together or send challenges | Playing together |
 | Contact address for the game's privacy page | It says one will be added | Launch |
 | Home page words: "Now you drive it", and "Fine, you drive!" after three honks? | Used. Written for this site | Launch |

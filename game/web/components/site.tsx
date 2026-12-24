@@ -19,7 +19,7 @@ export function Page({ children }: { children: React.ReactNode }) {
             Auto Chaos
           </Link>
           <span className="flex items-center">
-            <Link href="/" prefetch={false} className={LINK}>
+            <Link href="/" target="_top" prefetch={false} className={LINK}>
               NoKlu
             </Link>
             <Link href="/game/play" className={LINK}>
@@ -42,7 +42,7 @@ export function Footer() {
     <footer className="bg-ink px-5 py-5 text-center text-sm text-white/90">
       <p>A concept game by BR Labs, with original art. {DISCLAIMER}</p>
       <p>
-        <Link href="/" prefetch={false} className={FOOT}>
+        <Link href="/" target="_top" prefetch={false} className={FOOT}>
           Back to NoKlu Bharat Yatra
         </Link>{" "}
         <Link href="/game/privacy" className={FOOT}>

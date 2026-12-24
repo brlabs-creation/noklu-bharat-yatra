@@ -18,7 +18,8 @@ Paths are inside `public/assets/` unless they start with another folder. "Bundle
 | `src/app/icon.png` | Browser tab icon | The logo artwork, scaled down | NoKlu's own | No, a simpler mark would read better this small | None | 192 px |
 | `src/app/opengraph-image.jpg` | Picture shown when the link is shared | Made by `scripts/social-image.mjs` from the auto photo, logo and checker above | NoKlu's own | No, same open points as the auto photo | None | 1200 x 630 px |
 | `backgrounds/noklu-checker.svg` | Hero ground | Drawn in code after the logo artwork's background | NoKlu | No, confirm the pattern may be extended | None | Colours sampled from the artwork. Drawn wider than the original |
-| `public/game/assets/images/loop.*` | Clip in the "Now you drive it" section | Recorded from a real run of the game | BR Labs | No, confirm | None | Six seconds, plays once when pressed |
+| `public/game/assets/images/loop.*` | Clip in the "Now you drive it" section | Recorded from a real run of the game | BR Labs | No, confirm | None | Six seconds, plays once when it comes into view |
+| `src/components/route/india.ts` | The route map | DataMeet India community, Survey of India boundary, from the first NoKlu Bharat Yatra site | CC BY 4.0 | No, needs a border check | Under the map | Simplified |
 
 Everything else in `public/game/` belongs to the game. Its credits, file by file, are in `game/licenses/ASSET_CREDITS.csv`.
 

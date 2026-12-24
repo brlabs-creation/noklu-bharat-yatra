@@ -19,11 +19,15 @@ const { postcards, preorders, route, dares, faqs } = await load("content/campaig
 const confirmed = faqs.filter((faq) => faq.answer);
 const nothing = { preorders: null, route: null, postcards: { cards: [], sample: false }, faqs: [], dares: { wall: [], sample: false }, daresOpen: false, daresPreview: false };
 
-test("the live site without a database shows confirmed content and no samples", async () => {
+test("the live site without a database shows confirmed content, and of the samples only the route plan", async () => {
   // Fails on the day a sample is confirmed in campaign.ts. Then this test has to say so too.
   assert.ok(preorders.sample && route.sample && postcards.sample && dares.sample);
   const { getSiteData } = await load(siteData, live);
-  assert.deepEqual(await getSiteData(), { ...nothing, faqs: confirmed });
+  assert.deepEqual(await getSiteData(), {
+    ...nothing, faqs: confirmed,
+    // Marked as a plan, with the auto not on the road yet.
+    route: { stops: route.stops, current: -1, updatedAt: null, sample: true },
+  });
   assert.deepEqual(next.cacheLives, ["max"]);
 });
 

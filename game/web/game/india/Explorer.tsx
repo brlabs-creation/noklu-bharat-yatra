@@ -250,7 +250,7 @@ function Journey({ onPick }: { onPick: (place: Place) => void }) {
           );
         })}
       </ol>
-      <Link href="/#journey" prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+      <Link href="/#journey" target="_top" prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
         See the real journey
       </Link>
     </div>

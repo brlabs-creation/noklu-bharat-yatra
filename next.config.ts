@@ -27,7 +27,8 @@ const gamePolicy = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  // The home page plays the game inside itself. Nobody else can.
+  "frame-ancestors 'self'",
 ].join("; ");
 
 /** Chat apps and search engines read only the first part of a page, so for them titles and preview pictures come first. Next's own list, plus the chat apps it does not know. */
