@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CampaignButton } from "@/components/primitives/campaign-button";
+import { game } from "@/content/game";
 import type { Fog } from "./fog";
 
 /** The house ring is ink and white, so on this ink page a white button would seem to have none. */
@@ -48,6 +49,7 @@ export function Windscreen({ children, dashboard }: { children: React.ReactNode;
         <div className="flex shrink-0 flex-wrap gap-3 md:flex-nowrap">
           <CampaignButton href="/" className={ring}>Take me home</CampaignButton>
           <CampaignButton variant="secondary" className={ring} onClick={() => arm.current && fog.current?.sweep(arm.current)}>Use the wiper</CampaignButton>
+          <CampaignButton href={game.href} prefetch={false} variant="signal" className={ring}>Drive it yourself</CampaignButton>
         </div>
       </div>
     </>

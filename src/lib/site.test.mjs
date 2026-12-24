@@ -39,7 +39,7 @@ test("the live site opens the home page and keeps the workshop pages out", async
   assert.equal(robots.rules.allow, "/");
   assert.deepEqual(robots.rules.disallow, ["/states", "/design-system"]);
   assert.equal(robots.sitemap, "https://noklu.test/sitemap.xml");
-  assert.deepEqual(sitemap, [{ url: "https://noklu.test/" }]);
+  assert.deepEqual(sitemap, ["/", "/game", "/game/explore"].map((path) => ({ url: `https://noklu.test${path}` })));
 });
 
 test("an address without https:// stops the build", async () => {

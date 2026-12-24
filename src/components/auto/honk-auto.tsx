@@ -2,11 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { Burst } from "@/components/primitives/burst";
+import { CampaignButton } from "@/components/primitives/campaign-button";
+import { game } from "@/content/game";
 import { cn } from "@/lib/cn";
 import { Auto } from "./auto";
 
+/** After this many honks. */
+const enough = 3;
+
 /**
  * Press the auto, or the round horn beside it, and it honks. Silent: you see it, you do not hear it.
+ * Keep at it and the driver offers you the wheel, which opens the game.
  * On laptops this spans two columns of the hero grid: the auto, then the horn.
  */
 export function HonkAuto({ sizes, className }: { sizes: string; className?: string }) {
@@ -34,8 +40,13 @@ export function HonkAuto({ sizes, className }: { sizes: string; className?: stri
           Press for horn
         </span>
       </button>
+      {honks >= enough && (
+        <CampaignButton href={game.href} prefetch={false} variant="signal" className="absolute bottom-[14%] left-1/2 z-10 -translate-x-1/2 lg:left-1/4">
+          Take the wheel
+        </CampaignButton>
+      )}
       <span role="status" className="pointer-events-none absolute -top-12 left-0 block lg:left-auto lg:right-0 lg:top-4">
-        {honking && <Burst key={honks}>Peep peep!</Burst>}
+        {honking && <Burst key={honks}>{honks === enough ? "Fine, you drive!" : "Peep peep!"}</Burst>}
       </span>
     </div>
   );

@@ -49,3 +49,13 @@ Until an item here is settled, the live site leaves it out or says it is coming.
 | How are phone numbers from orders kept, and for how long? | Needs a line in the privacy policy before dares open | Opening dares |
 | Analytics? | None installed. Nothing is tracked | Nothing |
 | Website address | Not set, so search engines are told to stay away | Launch |
+
+## The game
+
+| Question | What it does now | Blocks |
+| --- | --- | --- |
+| Is the game approved as a NoKlu game, with the logo in it? | It carries the logo and "A NoKlu experience". Until the answer is yes, its footer says "Not an official product of any brand" | Launch |
+| May the game show a map of India with state borders? | It does, with an open outline (DataMeet). The website's own map leaves borders out because a border needs Survey of India approval | Launch |
+| Who hosts the game server and database? | Nobody yet. Visitors can practise alone, but not play together or send challenges | Playing together |
+| Contact address for the game's privacy page | It says one will be added | Launch |
+| Home page words: "Now you drive it", and "Fine, you drive!" after three honks? | Used. Written for this site | Launch |

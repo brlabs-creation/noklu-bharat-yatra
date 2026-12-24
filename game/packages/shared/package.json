@@ -1,0 +1,8 @@
+{
+  "name": "@auto-chaos/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./messages": "./src/messages.ts", "./analytics": "./src/analytics.ts", "./signing": "./src/signing.ts", "./moderation": "./src/moderation.ts" },
+  "dependencies": { "@auto-chaos/game-core": "*", "@colyseus/schema": "^5.0.53", "zod": "^4.6.7" }
+}

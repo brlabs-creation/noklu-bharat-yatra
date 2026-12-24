@@ -1,0 +1,176 @@
+asset_id,filename,source_url,creator,exact_license,attribution_text,commercial_use_confirmed,edits_made,download_date,reviewer,shipped_in_build
+model-auto,public/game/assets/models/auto.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-jellies,public/game/assets/models/jellies.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-hazards,public/game/assets/models/hazards.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-roadside,public/game/assets/models/roadside.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-desert,public/game/assets/models/desert.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-hills,public/game/assets/models/hills.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-south,public/game/assets/models/south.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-city,public/game/assets/models/city.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+model-treats,public/game/assets/models/treats.glb,tools/build-models.mjs,BR Labs (generated for this project),Original work,none,yes,n/a,n/a,pending human review,yes
+image-hero-wide,public/game/assets/images/hero-wide.webp,screenshot of this game,BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+image-hero-tall,public/game/assets/images/hero-tall.webp,screenshot of this game,BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+image-share,public/game/assets/images/share.jpg,made from hero-wide.webp by tools/share-image.mjs,BR Labs,Original work,none,yes,cut to 1200x630 and saved as JPEG,n/a,pending human review,yes
+textures-signs-road,drawn at runtime,apps/web/src/game/scene/textures.ts,BR Labs,Original work,none,yes,n/a,n/a,pending human review,yes
+audio-all,synthesised at runtime,apps/web/src/game/audio/engine.ts,BR Labs,Original work,none,yes,n/a,n/a,pending human review,yes
+font-baloo-2,@fontsource-variable/baloo-2,https://github.com/EkType/Baloo2,Ek Type,SIL OFL 1.1,Baloo 2 by Ek Type,yes,none,2026-12-23,pending human review,yes
+font-mukta,@fontsource/mukta,https://github.com/EkType/Mukta,Ek Type,SIL OFL 1.1,Mukta by Ek Type,yes,none,2026-12-23,pending human review,yes
+icons-lucide,lucide-react,https://lucide.dev,Lucide Contributors,ISC,Lucide icons,yes,none,2026-12-23,pending human review,yes
+icon-site,src/app/(game)/game/icon.svg,drawn for this project,BR Labs,Original work,none,yes,n/a,n/a,pending human review,yes
+font-baloo-2-card-600,game/web/server/fonts/baloo-2-latin-600-normal.woff,https://github.com/EkType/Baloo2,Ek Type,SIL OFL 1.1,Baloo 2 by Ek Type,yes,none,2026-12-23,pending human review,yes
+font-baloo-2-card-800,game/web/server/fonts/baloo-2-latin-800-normal.woff,https://github.com/EkType/Baloo2,Ek Type,SIL OFL 1.1,Baloo 2 by Ek Type,yes,none,2026-12-23,pending human review,yes
+image-auto-side,public/game/assets/images/auto-side.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-landing-tall-auto,public/game/assets/images/landing-tall-auto.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-landing-tall,public/game/assets/images/landing-tall.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-landing-wide-auto,public/game/assets/images/landing-wide-auto.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-landing-wide,public/game/assets/images/landing-wide.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-auto,public/game/assets/images/lobby/auto.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-chaos_manager-bow,public/game/assets/images/lobby/chaos_manager-bow.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-chaos_manager-cap,public/game/assets/images/lobby/chaos_manager-cap.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-chaos_manager-marigold,public/game/assets/images/lobby/chaos_manager-marigold.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-chaos_manager-none,public/game/assets/images/lobby/chaos_manager-none.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-chaos_manager-party,public/game/assets/images/lobby/chaos_manager-party.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-chaos_manager-shades,public/game/assets/images/lobby/chaos_manager-shades.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-driver-bow,public/game/assets/images/lobby/driver-bow.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-driver-cap,public/game/assets/images/lobby/driver-cap.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-driver-marigold,public/game/assets/images/lobby/driver-marigold.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-driver-none,public/game/assets/images/lobby/driver-none.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-driver-party,public/game/assets/images/lobby/driver-party.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-driver-shades,public/game/assets/images/lobby/driver-shades.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-jelly_master-bow,public/game/assets/images/lobby/jelly_master-bow.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-jelly_master-cap,public/game/assets/images/lobby/jelly_master-cap.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-jelly_master-marigold,public/game/assets/images/lobby/jelly_master-marigold.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-jelly_master-none,public/game/assets/images/lobby/jelly_master-none.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-jelly_master-party,public/game/assets/images/lobby/jelly_master-party.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-jelly_master-shades,public/game/assets/images/lobby/jelly_master-shades.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-navigator-bow,public/game/assets/images/lobby/navigator-bow.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-navigator-cap,public/game/assets/images/lobby/navigator-cap.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-navigator-marigold,public/game/assets/images/lobby/navigator-marigold.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-navigator-none,public/game/assets/images/lobby/navigator-none.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-navigator-party,public/game/assets/images/lobby/navigator-party.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lobby-navigator-shades,public/game/assets/images/lobby/navigator-shades.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+clip-loop-mp4,public/game/assets/images/loop.mp4,tools/loop.mjs (recording of this game),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+clip-loop-webm,public/game/assets/images/loop.webm,tools/loop.mjs (recording of this game),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-loop,public/game/assets/images/loop.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lost-tall,public/game/assets/images/lost-tall.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-lost-wide,public/game/assets/images/lost-wide.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-me-body,public/game/assets/images/me/body.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-me-bow,public/game/assets/images/me/bow.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-me-cap,public/game/assets/images/me/cap.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-me-marigold,public/game/assets/images/me/marigold.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-me-party,public/game/assets/images/me/party.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-me-shades,public/game/assets/images/me/shades.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-rival-tall,public/game/assets/images/rival-tall.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+image-rival-wide,public/game/assets/images/rival-wide.webp,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+art-card-arrived,game/web/server/art/card-arrived.jpg,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+art-card-fell,game/web/server/art/card-fell.jpg,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+art-card-won,game/web/server/art/card-won.jpg,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+art-story-arrived,game/web/server/art/story-arrived.jpg,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+art-story-fell,game/web/server/art/story-fell.jpg,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+art-story-won,game/web/server/art/story-won.jpg,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+art-wordmark,game/web/server/art/wordmark.png,tools/art.mjs (rendered from our own models),BR Labs,Original work,none,yes,compressed,n/a,pending human review,yes
+brand-noklu-logo,public/game/brand/noklu-logo.webp,assets-source/noklu-logo-artwork.jpg,NoKlu,All rights reserved by NoKlu,none,NO - written approval pending,cropped to a circle,n/a,pending human review,yes
+brand-noklu-logo-png,public/game/brand/noklu-logo.png,assets-source/noklu-logo-artwork.jpg,NoKlu,All rights reserved by NoKlu,none,NO - written approval pending,cropped to a circle,n/a,pending human review,yes
+data-india-boundaries,game/web/game/india/states.json,https://github.com/datameet/maps/tree/master/States,DataMeet India community,CC BY 4.0,India boundaries by DataMeet India community (CC BY 4.0),yes,projected and simplified by tools/india-map.mjs,2026-12-24,pending human review,yes
+place-highway-fields,public/game/assets/images/places/highway-fields.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jaipur,public/game/assets/images/places/jaipur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jaisalmer,public/game/assets/images/places/jaisalmer.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jodhpur,public/game/assets/images/places/jodhpur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-udaipur,public/game/assets/images/places/udaipur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-bikaner,public/game/assets/images/places/bikaner.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-ahmedabad,public/game/assets/images/places/ahmedabad.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-surat,public/game/assets/images/places/surat.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-vadodara,public/game/assets/images/places/vadodara.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-bhuj,public/game/assets/images/places/bhuj.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-rann-of-kutch,public/game/assets/images/places/rann-of-kutch.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-amritsar,public/game/assets/images/places/amritsar.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-ludhiana,public/game/assets/images/places/ludhiana.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jalandhar,public/game/assets/images/places/jalandhar.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-patiala,public/game/assets/images/places/patiala.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-chandigarh,public/game/assets/images/places/chandigarh.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-sukhna-lake,public/game/assets/images/places/sukhna-lake.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-shimla,public/game/assets/images/places/shimla.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-manali,public/game/assets/images/places/manali.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-dharamshala,public/game/assets/images/places/dharamshala.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kasol,public/game/assets/images/places/kasol.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-spiti,public/game/assets/images/places/spiti.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-srinagar,public/game/assets/images/places/srinagar.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-gulmarg,public/game/assets/images/places/gulmarg.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-pahalgam,public/game/assets/images/places/pahalgam.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-sonamarg,public/game/assets/images/places/sonamarg.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jammu,public/game/assets/images/places/jammu.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-leh,public/game/assets/images/places/leh.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kargil,public/game/assets/images/places/kargil.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-dehradun,public/game/assets/images/places/dehradun.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-nainital,public/game/assets/images/places/nainital.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-rishikesh,public/game/assets/images/places/rishikesh.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-gurugram,public/game/assets/images/places/gurugram.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-karnal,public/game/assets/images/places/karnal.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kurukshetra,public/game/assets/images/places/kurukshetra.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-new-delhi,public/game/assets/images/places/new-delhi.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-old-delhi,public/game/assets/images/places/old-delhi.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-lucknow,public/game/assets/images/places/lucknow.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-varanasi,public/game/assets/images/places/varanasi.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-agra,public/game/assets/images/places/agra.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-bhopal,public/game/assets/images/places/bhopal.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-indore,public/game/assets/images/places/indore.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-gwalior,public/game/assets/images/places/gwalior.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-raipur,public/game/assets/images/places/raipur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jagdalpur,public/game/assets/images/places/jagdalpur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-mumbai,public/game/assets/images/places/mumbai.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-pune,public/game/assets/images/places/pune.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-ratnagiri,public/game/assets/images/places/ratnagiri.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-panaji,public/game/assets/images/places/panaji.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-margao,public/game/assets/images/places/margao.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-bengaluru,public/game/assets/images/places/bengaluru.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-mysuru,public/game/assets/images/places/mysuru.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-coorg,public/game/assets/images/places/coorg.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-chennai,public/game/assets/images/places/chennai.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-coimbatore,public/game/assets/images/places/coimbatore.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-madurai,public/game/assets/images/places/madurai.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kanyakumari,public/game/assets/images/places/kanyakumari.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-ooty,public/game/assets/images/places/ooty.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kochi,public/game/assets/images/places/kochi.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-thiruvananthapuram,public/game/assets/images/places/thiruvananthapuram.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kozhikode,public/game/assets/images/places/kozhikode.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-alappuzha,public/game/assets/images/places/alappuzha.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-munnar,public/game/assets/images/places/munnar.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-visakhapatnam,public/game/assets/images/places/visakhapatnam.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-vijayawada,public/game/assets/images/places/vijayawada.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-tirupati,public/game/assets/images/places/tirupati.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-hyderabad,public/game/assets/images/places/hyderabad.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-warangal,public/game/assets/images/places/warangal.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-bhubaneswar,public/game/assets/images/places/bhubaneswar.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-puri,public/game/assets/images/places/puri.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kolkata,public/game/assets/images/places/kolkata.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-darjeeling,public/game/assets/images/places/darjeeling.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-siliguri,public/game/assets/images/places/siliguri.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-patna,public/game/assets/images/places/patna.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-muzaffarpur,public/game/assets/images/places/muzaffarpur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-ranchi,public/game/assets/images/places/ranchi.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jamshedpur,public/game/assets/images/places/jamshedpur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-guwahati,public/game/assets/images/places/guwahati.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-jorhat,public/game/assets/images/places/jorhat.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-gangtok,public/game/assets/images/places/gangtok.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-pelling,public/game/assets/images/places/pelling.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-itanagar,public/game/assets/images/places/itanagar.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-tawang,public/game/assets/images/places/tawang.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-shillong,public/game/assets/images/places/shillong.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-cherrapunji,public/game/assets/images/places/cherrapunji.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kohima,public/game/assets/images/places/kohima.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-dimapur,public/game/assets/images/places/dimapur.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-imphal,public/game/assets/images/places/imphal.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-moirang,public/game/assets/images/places/moirang.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-aizawl,public/game/assets/images/places/aizawl.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-champhai,public/game/assets/images/places/champhai.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-agartala,public/game/assets/images/places/agartala.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-udaipur-tripura,public/game/assets/images/places/udaipur-tripura.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-puducherry,public/game/assets/images/places/puducherry.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-karaikal,public/game/assets/images/places/karaikal.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-port-blair,public/game/assets/images/places/port-blair.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-swaraj-dweep,public/game/assets/images/places/swaraj-dweep.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-kavaratti,public/game/assets/images/places/kavaratti.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-agatti,public/game/assets/images/places/agatti.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-daman,public/game/assets/images/places/daman.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-diu,public/game/assets/images/places/diu.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes
+place-silvassa,public/game/assets/images/places/silvassa.webp,tools/place-pictures.mjs (screenshot of this game),BR Labs,Original work,none,yes,compressed to WebP,n/a,pending human review,yes

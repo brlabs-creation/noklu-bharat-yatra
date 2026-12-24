@@ -7,9 +7,10 @@ npm install
 npm run dev
 ```
 
-It works with no accounts or keys. Open:
+This also starts the game server, on port 2567. `npm run dev:web` starts the website alone. It works with no accounts or keys. Open:
 
 - `/` the home page
+- `/game` the game: see [game/README.md](game/README.md)
 - `/states` every state of every part, one at a time, with sample data
 - `/design-system` every token and component
 
@@ -39,6 +40,8 @@ None are needed to run it. Copy `.env.example` to `.env.local` to connect a data
 | `SUPABASE_SECRET_KEY` | **Yes** | Checks orders and sends dares |
 | `RATE_LIMIT_SECRET` | **Yes** | Hides visitors' addresses before they are stored for rate limiting |
 
+The game has its own settings, all optional: [game/README.md](game/README.md).
+
 ## Changing content
 
 - **The crew, day to day** (city, pre-order count, postcards, FAQs, dares): in Supabase, no code. See [docs/team-guide.md](docs/team-guide.md).
@@ -52,7 +55,8 @@ Without Supabase, everything comes from `campaign.ts`. With it, the count, route
 1. Create a Supabase project. Run `supabase/migrations/0001_campaign.sql` in its SQL editor, then `supabase/seed.sql`.
 2. Import this repository into Vercel. It needs no build settings.
 3. Add the variables above. For Production, leave `SITE_PREVIEW` empty. For Preview, set it to `1`.
-4. Deploy, then follow "Before launch" in the team guide.
+4. Without a game server, visitors can practise alone but not play together: see [game/README.md](game/README.md).
+5. Deploy, then follow "Before launch" in the team guide.
 
 Any Node host behind a proxy also works: `npm run build`, then `npm run start`. Without a proxy, visitors can fake their address, and only the limit per order still holds.
 
@@ -62,6 +66,8 @@ Any Node host behind a proxy also works: `npm run build`, then `npm run start`. 
 | --- | --- |
 | `npm test` | Database access rules, dare limits, live mode never showing samples, text rules |
 | `npm run typecheck` | Route types, then `tsc` |
+| `npm run test:game` | The game's rules, server, database and share cards |
+| `npm run audit:assets` | Every file of the game has a credit and a checked licence |
 | `npm run lint` | ESLint |
 | `npm run check:contrast` | Fails if a colour pair drops below WCAG AA |
 | `npm run check:shader` | Compiles the jelly shader against a real GPU device |
@@ -79,7 +85,7 @@ src/
   components/
     preorder/          the pre-order bar in the header
     route/             the route map, and the road the auto drives along
-    home/              hero, journey, paintwork, jellies, product cards
+    home/              hero, journey, paintwork, the way into the game, jellies, product cards
     cart/              how many boxes are in the cart
     dares/             dare box, painted plate, picture to share, dare wall
     journal/  faq/     postcards, questions
@@ -90,6 +96,7 @@ src/
   content/campaign.ts  every campaign fact that lives in code
   lib/server/          reads and writes to Supabase, server only
   styles/              tokens.css, textures.css, one file for each big part
+game/                  the game and its server, with their own README
 supabase/              database set-up and starting rows
 tests/                 database and server tests (others sit beside their code)
 docs/                  team guide, founder decisions, asset register, screenshots
@@ -112,7 +119,8 @@ docs/                  team guide, founder decisions, asset register, screenshot
 | `framer-motion` | The auto's drive, the plate's swing | MIT |
 | `lucide-react` | Icons | ISC |
 | `vgpu`, `@vgpu/wgsl` | The jelly on the design system page | MIT |
-| `@electric-sql/pglite` (development only) | Postgres for the tests | Apache-2.0 |
+| `@electric-sql/pglite` | Postgres for the tests, and for the game on your own computer | Apache-2.0 |
+| `three`, `@react-three/*`, `postprocessing`, `zustand`, `@colyseus/sdk`, `postgres`, `sharp`, `zod`, `uqr`, `@fontsource*` | The game only. The website's pages never load them | See `game/licenses/` |
 
 ## Going back to the first version
 
@@ -125,6 +133,5 @@ git switch main                                # return
 
 ## Not built
 
-- **The game.** It gets its own page once its newer version is ready.
 - **Checkout.** NoKlu has not chosen a provider, so the cart stops with a note.
-- **Analytics.** Nothing is tracked. It needs NoKlu's approval first.
+- **Analytics.** Nothing is tracked, in the game either. It needs NoKlu's approval first.

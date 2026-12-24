@@ -54,3 +54,10 @@ next-env.d.ts
 # research about the brand and its founder, stays on disk only
 /research_notes/
 /reports/
+
+# the game's server, its local results and its test pictures
+/game/server/dist/
+/game/server/data/
+/data/
+/test-results/
+node_modules/

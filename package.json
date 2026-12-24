@@ -3,35 +3,83 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently -k -n web,game \"next dev\" \"npm run dev -w @auto-chaos/game-server\"",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit && tsc -p game/packages/game-core && tsc -p game/packages/shared && tsc -p game/server",
     "test": "node --test \"tests/*.test.mjs\" \"src/**/*.test.mjs\"",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:shader": "vgpu check src/components/graphics/jelly/jelly.wgsl --require-validation",
-    "assets": "node scripts/prepare-assets.mjs"
+    "assets": "node scripts/prepare-assets.mjs",
+    "predev": "node game/tools/setup.mjs",
+    "dev:web": "next dev",
+    "build:game-server": "npm run build -w @auto-chaos/game-server",
+    "prestart:all": "node game/tools/setup.mjs",
+    "start:all": "concurrently -k -n web,game \"next start\" \"npm run start -w @auto-chaos/game-server\"",
+    "test:game": "vitest run --config game/vitest.config.mts",
+    "audit:assets": "node game/tools/asset-audit.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local game/tools/db-migrate.mjs",
+    "game:e2e": "node game/tools/e2e.mjs",
+    "game:crew": "node game/tools/crew.mjs",
+    "game:network": "node game/tools/network.mjs",
+    "game:challenge": "node game/tools/challenge.mjs",
+    "game:explore": "node game/tools/explore.mjs",
+    "game:attack": "node game/tools/attack.mjs",
+    "game:failures": "node game/tools/failures.mjs",
+    "game:screens": "node game/tools/screens.mjs"
   },
   "dependencies": {
+    "@auto-chaos/game-core": "*",
+    "@auto-chaos/shared": "^0.1.0",
+    "@colyseus/sdk": "^0.18.10",
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "@vgpu/wgsl": "^0.7.1",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
+    "postgres": "^4.3.0",
+    "postprocessing": "^6.39.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "vgpu": "^0.7.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
+    "uqr": "^0.1.3",
+    "vgpu": "^0.7.1",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^26.6.12",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
+    "concurrently": "^10.1.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "sharp": "^0.35.6",
+    "playwright": "^1.66.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "workspaces": [
+    "game/packages/*",
+    "game/server"
+  ],
+  "engines": {
+    "node": ">=22.9"
+  },
+  "overrides": {
+    "@pm2/io": {
+      "semver": "^7.8.6"
+    }
   }
 }

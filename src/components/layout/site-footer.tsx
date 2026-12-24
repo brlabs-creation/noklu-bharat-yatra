@@ -8,6 +8,7 @@ import { Container } from "./section";
 const links = [
   { href: "/#journey", label: "Journey" },
   { href: "/#jellies", label: "Products" },
+  { href: "/game", label: "Play the game" },
   { href: "/#dare-wall", label: "Dare Wall" },
   { href: "/#faq", label: "FAQs" },
 ];
@@ -30,7 +31,7 @@ export function SiteFooter({ line }: { line?: string }) {
           <nav aria-label="Footer">
             <ul className="grid grid-cols-[repeat(3,auto)] gap-x-7 sm:flex sm:flex-wrap">
               {[...links, { href: instagram, label: "Instagram" }, ...legal].map(({ href, label }) => (
-                <li key={label}><Link href={href} className={linkLook}>{label}</Link></li>
+                <li key={label}><Link href={href} prefetch={href === "/game" ? false : undefined} className={linkLook}>{label}</Link></li>
               ))}
             </ul>
           </nav>
